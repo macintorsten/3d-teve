@@ -1,8 +1,11 @@
-const CACHE_NAME = 'sr-amp-shell-v2';
+const CACHE_NAME = 'sr-amp-shell-v3';
 const APP_SHELL = [
   './',
   './index.html',
   './bg-folkhem.jpg',
+  './bg-p2-60s.jpg',
+  './bg-p3-90s.jpg',
+  './bg-p4-80s.jpg',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
