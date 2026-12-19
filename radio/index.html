@@ -185,6 +185,14 @@
     gap: 3px;
     min-height: 46px;
   }
+  .now-title-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    align-self: flex-start;
+  }
   .now-title {
     font-family: var(--font-display);
     font-size: clamp(20px, 5vw, 28px);
@@ -194,6 +202,24 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .p4-caret {
+    font-size: 13px;
+    color: var(--accent);
+    opacity: 0.9;
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+  .p4-caret.hidden { display: none; }
+  .region-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .region-overlay.hidden { display: none; }
   .now-sub {
     font-family: var(--font-body);
     font-size: 13px;
@@ -276,8 +302,8 @@
   .controls {
     display: flex;
     align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
+    gap: 18px;
+    flex-wrap: nowrap;
   }
 
   .stop-btn {
@@ -384,7 +410,6 @@
         max(24px, env(safe-area-inset-bottom))
         max(18px, env(safe-area-inset-left));
     }
-    body[data-era="p4"] .vol-wrap { flex: 1 1 100%; }
   }
 </style>
 </head>
@@ -409,7 +434,20 @@
 
     <section class="dock" aria-label="Sveriges Radio P1 till P4">
       <div class="now-playing">
-        <div class="now-title" id="nowTitle">Sveriges Radio</div>
+        <div class="now-title-wrap">
+          <div class="now-title" id="nowTitle">Sveriges Radio</div>
+          <span class="p4-caret hidden" id="p4Caret" aria-hidden="true">▾</span>
+          <select class="region-overlay hidden" id="p4Region" aria-label="Välj P4-ort">
+            <option value="701">P4 Stockholm</option>
+            <option value="212">P4 Göteborg</option>
+            <option value="207">P4 Malmöhus</option>
+            <option value="218">P4 Uppland</option>
+            <option value="223">P4 Dalarna</option>
+            <option value="208">P4 Skaraborg</option>
+            <option value="215">P4 Västerbotten</option>
+            <option value="209">P4 Norrbotten</option>
+          </select>
+        </div>
         <div class="now-sub" id="nowSub">P1 – P4</div>
       </div>
 
@@ -428,16 +466,6 @@
           <svg id="stopIcon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5l9 5.5-9 5.5V2.5z"/></svg>
           <span id="stopText">Spela</span>
         </button>
-        <select class="region-select hidden" id="p4Region" aria-label="Välj P4-ort">
-          <option value="701">Stockholm</option>
-          <option value="212">Göteborg</option>
-          <option value="207">Malmöhus</option>
-          <option value="218">Uppland</option>
-          <option value="223">Dalarna</option>
-          <option value="208">Skaraborg</option>
-          <option value="215">Västerbotten</option>
-          <option value="209">Norrbotten</option>
-        </select>
         <label class="vol-wrap">
           <span>Vol</span>
           <input type="range" id="vol" min="0" max="1" step="0.02" value="0.9" aria-label="Volym" />
@@ -478,6 +506,7 @@
   const lampText = document.getElementById('lampText');
   const vol = document.getElementById('vol');
   const p4Region = document.getElementById('p4Region');
+  const p4Caret = document.getElementById('p4Caret');
   const stopBtn = document.getElementById('stopBtn');
   const stopIcon = document.getElementById('stopIcon');
   const stopText = document.getElementById('stopText');
@@ -513,7 +542,9 @@
     });
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) metaTheme.content = ch.themeColor;
-    p4Region.classList.toggle('hidden', key !== 'p4');
+    const isP4 = key === 'p4';
+    p4Region.classList.toggle('hidden', !isP4);
+    p4Caret.classList.toggle('hidden', !isP4);
   }
 
   function setActiveUI(key) {
