@@ -444,7 +444,7 @@
     <header class="header">
       <div>
         <div class="title">SVERIGES RADIO</div>
-        <div class="era" id="eraLabel">1979 • Folkhemmet &amp; Nyheter</div>
+        <div class="era" id="eraLabel">1979</div>
       </div>
       <div class="lamp" id="lamp">● AV</div>
     </header>
@@ -462,19 +462,19 @@
       </div>
 
       <div class="now-playing">
-        <div class="now-title" id="nowTitle">Välj kanal nedan</div>
-        <div class="now-sub" id="nowSub">Varje kanal bär sitt eget svenska årtionde</div>
+        <div class="now-title" id="nowTitle">Sveriges Radio</div>
+        <div class="now-sub" id="nowSub">P1 – P4</div>
       </div>
 
       <div class="buttons">
-        <button class="ch-btn" data-ch="p1">P1<small>70-tal</small></button>
-        <button class="ch-btn" data-ch="p2">P2<small>50-tal</small></button>
-        <button class="ch-btn" data-ch="p3">P3<small>90-tal</small></button>
-        <button class="ch-btn" data-ch="p4">P4<small>80-tal</small></button>
+        <button class="ch-btn" data-ch="p1">P1</button>
+        <button class="ch-btn" data-ch="p2">P2</button>
+        <button class="ch-btn" data-ch="p3">P3</button>
+        <button class="ch-btn" data-ch="p4">P4</button>
       </div>
 
       <div class="controls">
-        <button class="stop-btn" id="stopBtn">⏹ Stopp</button>
+        <button class="stop-btn" id="stopBtn">▶ Spela</button>
         <select class="region-select hidden" id="p4Region" aria-label="Välj P4-ort">
           <option value="701">Stockholm</option>
           <option value="212">Göteborg</option>
@@ -502,7 +502,7 @@
     p1: {
       id: 132,
       name: 'Sveriges Radio P1',
-      era: '1979 • Folkhemmet & Nyheter',
+      era: '1979',
       themeColor: '#1e140b',
       url: 'https://live1.sr.se/p1-mp3-96',
       pos: '12%'
@@ -510,7 +510,7 @@
     p2: {
       id: 163,
       name: 'Sveriges Radio P2',
-      era: '1958 • Bakelit, Vinyl & Jazz',
+      era: '1958',
       themeColor: '#120d08',
       url: 'https://live1.sr.se/p2-mp3-96',
       pos: '37%'
@@ -518,7 +518,7 @@
     p3: {
       id: 164,
       name: 'Sveriges Radio P3',
-      era: '1995 • Tracks, CD & Kassett',
+      era: '1995',
       themeColor: '#101820',
       url: 'https://live1.sr.se/p3-mp3-96',
       pos: '62%'
@@ -526,9 +526,9 @@
     p4: {
       id: 701,
       name: 'P4 Stockholm',
-      era: '1986 • Lokalradio & Regnkväll',
+      era: '1986',
       themeColor: '#160d09',
-      url: 'https://www.sverigesradio.se/topsy/direkt/srapi/701.mp3',
+      url: 'https://live1.sr.se/p4sth-mp3-96',
       pos: '88%'
     }
   };
@@ -552,11 +552,12 @@
   const lamp = document.getElementById('lamp');
   const vol = document.getElementById('vol');
   const p4Region = document.getElementById('p4Region');
+  const stopBtn = document.getElementById('stopBtn');
   const buttons = Array.from(document.querySelectorAll('.ch-btn'));
 
   let activeKey = null;
+  let lastKey = 'p1';
   let infoTimer = null;
-  let sfxCtx = null;
 
   // Restore saved P4 region
   const savedP4 = localStorage.getItem('sr_p4_region');
@@ -570,51 +571,6 @@
   }
 
   audio.volume = Number(vol.value);
-
-  // Fristående kort radioklick + lätt rattknaster (rör INTE <audio>-strömmen!)
-  function playTuningClick() {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!sfxCtx) sfxCtx = new AC();
-      if (sfxCtx.state === 'suspended') sfxCtx.resume().catch(() => {});
-      const t = sfxCtx.currentTime;
-
-      // Mekaniskt knappklick
-      const osc = sfxCtx.createOscillator();
-      const og = sfxCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(190, t);
-      osc.frequency.exponentialRampToValueAtTime(65, t + 0.045);
-      og.gain.setValueAtTime(0.14 * Number(vol.value), t);
-      og.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-      osc.connect(og);
-      og.connect(sfxCtx.destination);
-      osc.start(t);
-      osc.stop(t + 0.055);
-
-      // Kort mjukt analogt brus
-      const len = Math.floor(sfxCtx.sampleRate * 0.16);
-      const buf = sfxCtx.createBuffer(1, len, sfxCtx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) {
-        data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-      }
-      const noise = sfxCtx.createBufferSource();
-      noise.buffer = buf;
-      const bp = sfxCtx.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.value = 1400;
-      bp.Q.value = 1.4;
-      const ng = sfxCtx.createGain();
-      ng.gain.setValueAtTime(0.05 * Number(vol.value), t + 0.02);
-      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
-      noise.connect(bp);
-      bp.connect(ng);
-      ng.connect(sfxCtx.destination);
-      noise.start(t + 0.02);
-    } catch (_) {}
-  }
 
   function applyEra(key) {
     const ch = CHANNELS[key] || CHANNELS.p1;
@@ -678,9 +634,10 @@
   function play(key) {
     const ch = CHANNELS[key];
     if (!ch) return;
-    playTuningClick();
     activeKey = key;
+    lastKey = key;
     setActiveUI(key);
+    stopBtn.textContent = '⏹ Stopp';
     nowTitle.textContent = ch.name;
     nowSub.textContent = 'Ansluter till sändning...';
     setLamp('● ANSLUTER', false);
@@ -693,6 +650,7 @@
         updateProgramInfo(key);
       }).catch((err) => {
         setLamp('● KLICKA IGEN', false);
+        stopBtn.textContent = '▶ Spela';
         nowSub.textContent = 'Ljudet blockerades: ' + (err?.name || 'fel');
       });
     }
@@ -708,7 +666,8 @@
     audio.removeAttribute('src');
     audio.load();
     buttons.forEach((b) => b.classList.remove('active'));
-    nowTitle.textContent = 'Välj kanal nedan';
+    stopBtn.textContent = '▶ Spela';
+    nowTitle.textContent = CHANNELS[lastKey]?.name || 'Sveriges Radio';
     nowSub.textContent = 'Stoppad';
     setLamp('● AV', false);
   }
@@ -728,7 +687,10 @@
     if (activeKey === 'p4') play('p4');
   });
 
-  document.getElementById('stopBtn').addEventListener('click', stop);
+  stopBtn.addEventListener('click', () => {
+    if (activeKey) stop();
+    else play(lastKey || 'p1');
+  });
 
   vol.addEventListener('input', () => {
     audio.volume = Number(vol.value);
