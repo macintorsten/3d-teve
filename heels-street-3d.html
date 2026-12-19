@@ -657,7 +657,13 @@
     segIdx++;
   }
 
-  // Trottoarer & fotorealistisk-inspirerade karnevalshus
+  // Fotorealistisk svensk husfasad (Lund / Gamla Stan)
+  const texLoader = new THREE.TextureLoader();
+  const realFacadeTex = texLoader.load('assets/facade-sweden.jpg');
+  realFacadeTex.colorSpace = THREE.SRGBColorSpace;
+  realFacadeTex.anisotropy = 4;
+
+  // Trottoarer & realistiska svenska stadshus
   const walkMat = new THREE.MeshStandardMaterial({ map: surfTextures.asphalt, color: 0xe6ded2, roughness: 0.9 });
   for (const side of [-1, 1]) {
     const walk = new THREE.Mesh(new THREE.BoxGeometry(6, 0.35, 250), walkMat);
@@ -665,23 +671,19 @@
     walk.receiveShadow = true;
     scene.add(walk);
   }
-  const housePalette = [
-    { c: '#e8c4b8', brick: false },
-    { c: '#b85c4b', brick: true },
-    { c: '#efe3c6', brick: false },
-    { c: '#d8b4a0', brick: true },
-    { c: '#c9d6df', brick: false }
-  ];
-  const facadeTexes = housePalette.map(h => makeFacadeTexture(h.c, h.brick));
-  for (let z = 0; z > FINISH_Z - 20; z -= 11) {
+  const houseSideMat = new THREE.MeshStandardMaterial({ color: 0x9c7f67, roughness: 0.92 });
+  const houseFrontMat = new THREE.MeshStandardMaterial({ map: realFacadeTex, roughness: 0.8 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x7c3828, roughness: 0.9 });
+  for (let z = 0; z > FINISH_Z - 20; z -= 14) {
     for (const side of [-1, 1]) {
-      const h = 7.2 + Math.random() * 5.2;
-      const tex = facadeTexes[Math.floor(Math.random() * facadeTexes.length)];
-      const house = new THREE.Mesh(
-        new THREE.BoxGeometry(5.5, h, 8.8),
-        new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: 0.04, roughness: 0.85 })
-      );
-      house.position.set(side * 12.6, h / 2, z);
+      const h = 11.5;
+      const w = 13.8;
+      // BoxGeometry faces: +X (0), -X (1), +Y (2), -Y (3), +Z (4), -Z (5)
+      const mats = side === -1
+        ? [houseFrontMat, houseSideMat, roofMat, houseSideMat, houseSideMat, houseSideMat]
+        : [houseSideMat, houseFrontMat, roofMat, houseSideMat, houseSideMat, houseSideMat];
+      const house = new THREE.Mesh(new THREE.BoxGeometry(5.5, h, w), mats);
+      house.position.set(side * 12.6, h / 2 + 0.1, z);
       scene.add(house);
     }
     // Karnevalsvimplar över gatan!
@@ -795,20 +797,24 @@
 
   scene.add(player);
 
-  // ---- Fula, groteskt roliga 2D-utklippsgubbar (mixed media i 3D-värld!) ----
+  // ---- Riktigt tecknade 2D-utklippsgubbar (genererade sprites i 3D-värld!) ----
   const guys = [];
   const bubblePhrases = ['FII-FII!', 'TJENA!', 'HALLÅÅ!', 'OJ OJ!', 'PSST!', 'GROAA!'];
-  const uglyTextures = [0, 1, 2, 3, 4].map(i => makeUglyGuySpriteTexture(i));
+  const guySuitTex = texLoader.load('assets/guy-suit.png');
+  guySuitTex.colorSpace = THREE.SRGBColorSpace;
+  const guyTrackTex = texLoader.load('assets/guy-tracksuit.png');
+  guyTrackTex.colorSpace = THREE.SRGBColorSpace;
+  const spriteTextures = [guySuitTex, guyTrackTex, guySuitTex, guyTrackTex, makeUglyGuySpriteTexture(0)];
 
   function spawnGuys() {
     for (const g of guys) scene.remove(g.mesh);
     guys.length = 0;
     for (let z = -18; z > FINISH_Z + 12; z -= 12 + Math.random() * 5) {
       const g = new THREE.Group();
-      const tex = uglyTextures[Math.floor(Math.random() * uglyTextures.length)];
+      const tex = spriteTextures[Math.floor(Math.random() * spriteTextures.length)];
       const cutout = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
       cutout.position.y = 1.65;
-      cutout.scale.set(2.2, 3.3, 1);
+      cutout.scale.set(2.85, 3.25, 1);
       g.add(cutout);
 
       // Enkel rund markskugga under 2D-utklippet

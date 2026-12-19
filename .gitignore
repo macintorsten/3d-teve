@@ -5,5 +5,6 @@
 *.part
 *.ytdl
 *.png
+!assets/*.png
 enhancements/
 frames-28m30/
