@@ -6,5 +6,6 @@
 *.ytdl
 *.png
 !assets/*.png
+!sr-winamp/*.png
 enhancements/
 frames-28m30/
