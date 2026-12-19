@@ -426,13 +426,7 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // Tjock vit klistermärkes-kontur så 2D-gubben verkligen poppar mot 3D-miljön!
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.ellipse(128, 210, 92, 160, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Knubbiga ben
+    // Knubbiga ben (helt transparent bakgrund!)
     ctx.strokeStyle = '#141414';
     ctx.lineWidth = 7;
     ctx.fillStyle = '#252636';
@@ -582,22 +576,97 @@
     });
   }
 
+  // Synlig flygande pussmun!
+  function makeKissTexture() {
+    const c = document.createElement('canvas');
+    c.width = 160; c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 6;
+    // Överläpp
+    ctx.fillStyle = '#e63946';
+    ctx.beginPath();
+    ctx.moveTo(22, 64);
+    ctx.quadraticCurveTo(50, 26, 80, 48);
+    ctx.quadraticCurveTo(110, 26, 138, 64);
+    ctx.quadraticCurveTo(80, 56, 22, 64);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Underläpp
+    ctx.fillStyle = '#ff2a6d';
+    ctx.beginPath();
+    ctx.moveTo(22, 64);
+    ctx.quadraticCurveTo(80, 114, 138, 64);
+    ctx.quadraticCurveTo(80, 72, 22, 64);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Liten glanspunkt
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.beginPath();
+    ctx.ellipse(66, 80, 16, 5, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+  const kissTex = makeKissTexture();
+
+  function spawnKiss(x, y, z) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: kissTex, transparent: true }));
+    sp.position.set(x, y, z);
+    sp.scale.set(0.95, 0.76, 1);
+    scene.add(sp);
+    heartsList.push({
+      sprite: sp,
+      life: 1.9,
+      vx: (state.x - x) * 0.45 + (Math.random() - 0.5) * 0.5,
+      vy: 0.7 + Math.random() * 0.5,
+      vz: 2.8 + Math.random() * 0.7
+    });
+  }
+
   function makeBubbleTexture(text) {
     const c = document.createElement('canvas');
-    c.width = 256; c.height = 128;
+    c.width = 512; c.height = 192;
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#fffdf7';
     ctx.strokeStyle = '#ff4d6d';
-    ctx.lineWidth = 8;
+    ctx.lineWidth = 10;
     ctx.beginPath();
-    ctx.roundRect(12, 12, 232, 86, 28);
+    ctx.roundRect(14, 14, 484, 142, 34);
     ctx.fill();
     ctx.stroke();
+    // Liten pratbubbel-spets
+    ctx.beginPath();
+    ctx.moveTo(234, 152);
+    ctx.lineTo(256, 184);
+    ctx.lineTo(278, 152);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
     ctx.fillStyle = '#1d1033';
-    ctx.font = 'bold 42px sans-serif';
+    ctx.font = 'bold 31px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, 128, 56);
+
+    // Enkel radbrytning så längre repliker passar snyggt
+    const words = text.split(' ');
+    const lines = [];
+    let cur = '';
+    for (const w of words) {
+      const test = cur ? `${cur} ${w}` : w;
+      if (ctx.measureText(test).width > 432 && cur) {
+        lines.push(cur);
+        cur = w;
+      } else {
+        cur = test;
+      }
+    }
+    if (cur) lines.push(cur);
+    const startY = 85 - ((lines.length - 1) * 38) / 2;
+    lines.forEach((line, i) => ctx.fillText(line, 256, startY + i * 38));
+
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
@@ -866,7 +935,28 @@
 
   // ---- Riktigt tecknade 2D-utklippsgubbar (genererade sprites i 3D-värld!) ----
   const guys = [];
-  const bubblePhrases = ['FII-FII!', 'TJENA!', 'HALLÅÅ!', 'OJ OJ!', 'PSST!', 'GROAA!'];
+  const bubblePhrases = [
+    'Tjena pinglan, ska vi ta en fika hemma hos mig?',
+    'Får jag bjuda på en halvljummen folköl?',
+    'Gjorde det ont när du ramlade ner på kullerstenen?',
+    'Snygga klackar! Vill du se min frimärkssamling?',
+    'Hallå där! Jag har en moped med trimrör!',
+    'Du lyser upp hela gatan mer än min neonlampa!',
+    'Är du en karta? För jag tappade precis bort mig...',
+    'Skall vi åka hem och lyssna på min kassettbandspelare?',
+    'Oj oj oj, behöver du en arm att vingla i?',
+    'Tjena kexet, står du här och smular?',
+    'Jag är faktiskt nästan chef på lagret!',
+    'Vill du dela en kebab med extra vitlökssås?',
+    'Ursäkta, tappade du inte mitt telefonnummer?',
+    'Fii-fii! Jag har nyputsade mockaskor!',
+    'Ska vi titta på mina semesterbilder från Mallorca?',
+    'Du får mitt hjärta att slå snabbare än klackarna!',
+    'Har du lust att hoppa in i min rostiga Volvo 240?',
+    'Pöss på dig! Är din pappa en bageriägare?',
+    'Jag bakar jättegoda snabbnudlar, ska vi ses?',
+    'Psst! Visslar jag bra eller ska jag öva mer?'
+  ];
   const guySuitTex = texLoader.load('assets/guy-suit.png');
   guySuitTex.colorSpace = THREE.SRGBColorSpace;
   const guyTrackTex = texLoader.load('assets/guy-tracksuit.png');
@@ -893,11 +983,11 @@
       shadow.position.y = 0.03;
       g.add(shadow);
 
-      // Pratbubbla
+      // Bred pratbubbla för raggningsrepliken
       const bTex = makeBubbleTexture(bubblePhrases[Math.floor(Math.random() * bubblePhrases.length)]);
       const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ map: bTex, transparent: true }));
-      bubble.position.set(0, 3.6, 0);
-      bubble.scale.set(2.1, 1.05, 1);
+      bubble.position.set(0, 3.85, 0);
+      bubble.scale.set(4.1, 1.54, 1);
       bubble.visible = false;
       g.add(bubble);
 
@@ -1135,10 +1225,12 @@
             sfxGrunt();
           } else if (r < 0.82) {
             sfxMwah();
-            spawnHeart(g.mesh.position.x, 2.6, g.mesh.position.z);
-            setTimeout(() => spawnHeart(g.mesh.position.x, 2.7, g.mesh.position.z), 180);
+            spawnKiss(g.mesh.position.x, 2.55, g.mesh.position.z);
+            spawnHeart(g.mesh.position.x + 0.3, 2.8, g.mesh.position.z);
+            setTimeout(() => spawnKiss(g.mesh.position.x - 0.2, 2.65, g.mesh.position.z), 200);
           } else {
             sfxHehe();
+            if (Math.random() < 0.5) spawnKiss(g.mesh.position.x, 2.6, g.mesh.position.z);
           }
         }
         // Svinga handväskan nära en gubbe = BONK!
