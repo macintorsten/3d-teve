@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>SE &amp; HÖR: Skandalen på Strandvägen — Interaktiv Serie</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #141016;
+    font-family: 'Impact', 'Arial Black', 'Segoe UI', system-ui, sans-serif;
+    color: #1a1218;
+  }
+
+  /* Halftone tidningsbakgrund */
+  #stage {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(rgba(0,0,0,0.09) 1.5px, transparent 1.5px) 0 0 / 12px 12px,
+      linear-gradient(155deg, #fff5d6, #f7dfad 55%, #f0c987);
+  }
+
+  /* Kameraflygning över hela seriestrippen */
+  #camera {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+    transition: transform 0.95s cubic-bezier(0.22, 0.88, 0.25, 1);
+  }
+
+  /* Tidningssidan / Seriestrippen */
+  #page {
+    position: relative;
+    width: min(94vw, 980px);
+    height: min(84vh, 660px);
+    background: #fffdf5;
+    border: 6px solid #161015;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.5), 10px 10px 0 #e63946;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Se & Hör-inspirerad logotyp */
+  .masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 5px solid #161015;
+    padding-bottom: 8px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #e60026;
+    color: #fff;
+    padding: 5px 14px;
+    font-size: clamp(18px, 3vw, 28px);
+    letter-spacing: 1px;
+    transform: rotate(-1.5deg);
+    border: 3px solid #161015;
+    box-shadow: 4px 4px 0 #ffe600;
+  }
+  /* Glansigt klistermärke (Tabloid-stil) */
+  .issue-tag {
+    position: relative;
+    overflow: hidden;
+    background: #ffe600;
+    color: #161015;
+    border: 3px solid #161015;
+    padding: 4px 10px;
+    font-size: clamp(11px, 1.8vw, 14px);
+    font-weight: 900;
+    transform: rotate(1.5deg);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+  .issue-tag::after {
+    content: '';
+    position: absolute;
+    inset: -20% -60%;
+    background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.85) 50%, transparent 65%);
+    transform: translateX(-100%);
+    pointer-events: none;
+  }
+  .issue-tag.sheen::after {
+    animation: tagSheen 0.85s ease-out forwards;
+  }
+  @keyframes tagSheen {
+    to { transform: translateX(100%); }
+  }
+
+  /* Vikt tidningshörn på sidan (Tabloid-stil) */
+  #page::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 34px;
+    height: 34px;
+    background:
+      linear-gradient(135deg, #f3e4b8 0%, #e0c98a 48%, #161015 49%, #161015 51%, transparent 52%),
+      linear-gradient(135deg, transparent 50%, rgba(0,0,0,0.22) 100%);
+    pointer-events: none;
+    z-index: 8;
+    transition: transform 0.35s ease;
+    transform-origin: bottom right;
+  }
+  #page.curl::after {
+    transform: scale(1.45);
+  }
+
+  /* Panel-rutnät */
+  #panels {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 12px;
+    min-height: 0;
+  }
+  .panel {
+    position: relative;
+    overflow: hidden;
+    border: 5px solid #161015;
+    background: #222;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.85);
+    transition: box-shadow 0.25s, transform 0.25s, filter 0.35s;
+  }
+  .panel:nth-child(1) { grid-row: 1 / 3; }
+  .panel.dimmed { filter: brightness(0.42) saturate(0.7); }
+  .panel.active {
+    box-shadow: 0 0 0 4px #ffe600, 10px 10px 0 #161015;
+    z-index: 4;
+  }
+  .panel img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 6s ease-out;
+  }
+  .panel.active img {
+    transform: scale(1.12);
+  }
+
+  /* Paparazzi-reflex över aktiv ruta (Tabloid-stil) */
+  .panel-glare {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.88), rgba(255,255,255,0.2) 38%, transparent 65%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .panel.glaring .panel-glare {
+    animation: glarePop 0.32s ease-out;
+  }
+  @keyframes glarePop {
+    0% { opacity: 0.95; }
+    100% { opacity: 0; }
+  }
+
+  /* Noir-action: Takregn & helikopterstrålkastare */
+  .panel-rain {
+    position: absolute;
+    inset: -30px;
+    background: repeating-linear-gradient(
+      110deg,
+      transparent 0px,
+      transparent 16px,
+      rgba(200, 232, 255, 0.28) 17px,
+      rgba(200, 232, 255, 0.0) 19px
+    );
+    opacity: 0;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .panel.fx-rain.active .panel-rain {
+    opacity: 1;
+    animation: rainFall 0.42s linear infinite;
+  }
+  @keyframes rainFall {
+    from { transform: translate(0, 0); }
+    to { transform: translate(-22px, 34px); }
+  }
+
+  .panel-spotlight {
+    position: absolute;
+    inset: -40%;
+    background: conic-gradient(
+      from 195deg at 22% 10%,
+      transparent 0deg,
+      rgba(255, 250, 210, 0.38) 16deg,
+      rgba(255, 250, 210, 0.08) 32deg,
+      transparent 44deg
+    );
+    opacity: 0;
+    pointer-events: none;
+    z-index: 3;
+    mix-blend-mode: screen;
+  }
+  .panel.fx-spotlight.active .panel-spotlight {
+    opacity: 1;
+    animation: sweepLight 4.2s ease-in-out infinite alternate;
+  }
+  @keyframes sweepLight {
+    from { transform: rotate(-16deg); }
+    to { transform: rotate(22deg); }
+  }
+
+  /* Noir-action: Fartlinjer vid jakt/avfärd */
+  #speedLines {
+    position: fixed;
+    inset: 0;
+    background: repeating-conic-gradient(
+      from 0deg,
+      transparent 0deg 10deg,
+      rgba(255, 255, 255, 0.28) 10deg 12deg
+    );
+    -webkit-mask-image: radial-gradient(circle, transparent 32%, black 75%);
+    mask-image: radial-gradient(circle, transparent 32%, black 75%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 28;
+    transition: opacity 0.15s;
+  }
+  #speedLines.show { opacity: 1; }
+
+  /* Tejpbitar för utklippskänsla */
+  .tape {
+    position: absolute;
+    width: 58px;
+    height: 18px;
+    background: rgba(255, 245, 190, 0.72);
+    border: 1px solid rgba(0,0,0,0.12);
+    top: -6px;
+    left: 14px;
+    transform: rotate(-12deg);
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  /* Gul tidnings-caption */
+  .caption {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    max-width: 78%;
+    background: #ffe600;
+    color: #161015;
+    border: 3px solid #161015;
+    padding: 5px 10px;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: clamp(11px, 1.5vw, 14px);
+    font-weight: 800;
+    line-height: 1.25;
+    box-shadow: 3px 3px 0 #161015;
+    z-index: 5;
+    transform: rotate(-0.8deg);
+  }
+
+  /* Pratbubbla */
+  .bubble {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    max-width: 76%;
+    background: #fff;
+    color: #161015;
+    border: 3px solid #161015;
+    border-radius: 22px;
+    padding: 7px 12px;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: clamp(11px, 1.5vw, 14px);
+    font-weight: 800;
+    line-height: 1.25;
+    box-shadow: 3px 3px 0 #161015;
+    z-index: 5;
+    opacity: 0;
+    transform: scale(0.7) translateY(8px);
+    transition: opacity 0.35s, transform 0.35s cubic-bezier(.2,1.5,.4,1);
+  }
+  .panel.active .bubble, #camera.overview .bubble {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  /* Pop-Art-kaos: Ben-Day halftone starburst & kinetisk stämpel */
+  #sfxWrap {
+    position: fixed;
+    top: 14%;
+    right: 6%;
+    z-index: 55;
+    pointer-events: none;
+    filter: drop-shadow(5px 5px 0 #161015);
+    opacity: 0;
+    transform: scale(0) rotate(12deg);
+  }
+  #sfxWrap.show {
+    opacity: 1;
+    animation: stampPop 0.42s cubic-bezier(.2, 1.6, .35, 1) forwards;
+  }
+  @keyframes stampPop {
+    0% { transform: scale(0.2) rotate(18deg); opacity: 0; }
+    65% { transform: scale(1.16) rotate(-10deg); opacity: 1; }
+    100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+  }
+  #sfxBurst {
+    position: relative;
+    background:
+      radial-gradient(rgba(230, 0, 38, 0.22) 1.5px, transparent 1.5px) 0 0 / 7px 7px,
+      #ffe600;
+    color: #e60026;
+    border: 4px double #161015;
+    padding: 16px 28px;
+    font-size: clamp(24px, 4.5vw, 44px);
+    letter-spacing: 2px;
+    clip-path: polygon(
+      4% 12%, 22% 0%, 38% 12%, 55% 0%, 72% 14%, 92% 4%,
+      88% 28%, 100% 48%, 86% 68%, 95% 92%, 70% 84%, 52% 100%,
+      34% 86%, 10% 96%, 14% 70%, 0% 48%, 14% 28%
+    );
+  }
+
+  /* Guldkonfetti i finalen (Pop-Art-kaos) */
+  .confetti {
+    position: fixed;
+    width: 12px;
+    height: 20px;
+    background: linear-gradient(135deg, #fff59d, #ff9f1c);
+    border: 1px solid #161015;
+    top: -24px;
+    z-index: 54;
+    pointer-events: none;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    to {
+      transform: translate(var(--dx, 0px), 108vh) rotate(var(--rot, 540deg));
+      opacity: 0.2;
+    }
+  }
+
+  /* Tydligare valtryck & focus-visible */
+  .comic-btn.is-choice {
+    transition: transform 0.12s, background 0.12s, box-shadow 0.12s;
+  }
+  .comic-btn.is-choice:hover {
+    transform: translate(-3px, -3px) rotate(-0.8deg);
+    box-shadow: 6px 6px 0 #161015;
+  }
+  .comic-btn:focus-visible {
+    outline: 4px solid #00bbf9;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #camera, .panel img, .bubble, #sfxWrap, .issue-tag::after, .panel-rain, .panel-spotlight, .confetti {
+      animation: none !important;
+      transition: none !important;
+    }
+    .panel.fx-rain.active .panel-rain,
+    .panel.fx-spotlight.active .panel-spotlight { opacity: 0.35; }
+    .confetti { display: none; }
+  }
+
+  /* Blixt från paparazzikamera */
+  #flash {
+    position: fixed;
+    inset: 0;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 40;
+    transition: opacity 0.08s ease-out;
+  }
+
+  /* Skakning */
+  @keyframes shake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-8px, 6px); }
+    40% { transform: translate(8px, -5px); }
+    60% { transform: translate(-6px, -4px); }
+    80% { transform: translate(5px, 6px); }
+  }
+  .shaking { animation: shake 0.38s linear; }
+
+  /* Bottom bar med berättelse, Nästa & Choose Your Own Adventure-val */
+  #uiBar {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    width: min(94vw, 820px);
+    background: #fffdf5;
+    border: 5px solid #161015;
+    box-shadow: 6px 6px 0 #e60026;
+    padding: 12px 16px;
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #storyLine {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: clamp(14px, 2vw, 17px);
+    font-weight: 700;
+    line-height: 1.38;
+    color: #161015;
+  }
+  #btnRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .comic-btn {
+    border: 3px solid #161015;
+    background: #ffe600;
+    color: #161015;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-weight: 900;
+    font-size: clamp(13px, 1.8vw, 15px);
+    padding: 9px 16px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 #161015;
+    transition: transform 0.1s, background 0.1s;
+  }
+  .comic-btn:hover { transform: translate(-2px, -2px); background: #fff04d; }
+  .comic-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #161015; }
+  .comic-btn.choice-b { background: #ff4d6d; color: #fff; }
+  .comic-btn.choice-b:hover { background: #ff2a55; }
+  .comic-btn.secondary { background: #e8e0d5; }
+
+  #topControls {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 8px;
+    z-index: 36;
+  }
+
+  /* Slutskärm som EXTRA-omslag */
+  #endingModal {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 8, 16, 0.8);
+    z-index: 50;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  #endingModal.show { display: flex; }
+  #coverBox {
+    width: min(520px, 100%);
+    max-height: 94vh;
+    overflow-y: auto;
+    background: #fffdf5;
+    border: 7px solid #161015;
+    box-shadow: 10px 10px 0 #ffe600;
+    padding: 18px;
+    text-align: center;
+    margin: auto;
+  }
+  #coverBox .extra-ribbon {
+    display: inline-block;
+    background: #e60026;
+    color: #fff;
+    padding: 4px 16px;
+    font-size: clamp(16px, 3.5vw, 22px);
+    border: 3px solid #161015;
+    transform: rotate(-2deg);
+    margin-bottom: 10px;
+  }
+  #coverBox img {
+    width: 100%;
+    height: min(34vh, 220px);
+    object-fit: cover;
+    border: 4px solid #161015;
+    margin-bottom: 12px;
+  }
+  #endHeadline {
+    font-size: clamp(22px, 4vw, 32px);
+    color: #e60026;
+    margin-bottom: 8px;
+  }
+  #endText {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.4;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 680px) {
+    #page { height: min(74vh, 520px); padding: 10px; }
+    #panels { grid-template-columns: 1fr 1fr; }
+    .panel:nth-child(1) { grid-row: 1 / 2; grid-column: 1 / 3; }
+    #uiBar { bottom: 8px; padding: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="topControls">
+  <button class="comic-btn secondary" id="overviewBtn" type="button">🗺 Hel sida</button>
+  <button class="comic-btn secondary" id="soundBtn" type="button">🔊 Ljud</button>
+</div>
+
+<div id="stage">
+  <div id="camera" class="overview">
+    <div id="page">
+      <div class="masthead">
+        <div class="brand">SE &amp; HÖR <span style="font-size:0.65em;background:#ffe600;color:#161015;padding:1px 6px;">EXTRA!</span></div>
+        <div class="issue-tag" id="stripTitle">DEL 1: SKANDALEN PÅ STRANDVÄGEN</div>
+      </div>
+      <div id="panels"></div>
+    </div>
+  </div>
+</div>
+
+<div id="speedLines"></div>
+<div id="sfxWrap"><div id="sfxBurst">BLIXT!</div></div>
+<div id="flash"></div>
+
+<div id="uiBar">
+  <div id="storyLine">Laddar senaste skandalupplagan...</div>
+  <div id="btnRow"></div>
+</div>
+
+<div id="endingModal">
+  <div id="coverBox">
+    <div class="extra-ribbon">SE &amp; HÖR • EXTRA-UPPLAGA</div>
+    <img id="endImg" src="assets/comic-4-gala.jpg" alt="Final" />
+    <div id="endHeadline">VÄRLDSSKANDAL!</div>
+    <div id="endText"></div>
+    <button class="comic-btn" id="replayBtn" type="button">🔄 Spela en ny vändning!</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ---- Web Audio: kamerablixt, dramatisk sting & spionpuls ----
+  let audioCtx = null;
+  let soundOn = true;
+  function ensureAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function tone(f1, f2, dur, type = 'triangle', vol = 0.08) {
+    if (!soundOn || !audioCtx) return;
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f1, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur);
+  }
+  function sfxShutter() {
+    if (!soundOn || !audioCtx) return;
+    tone(1400, 320, 0.055, 'square', 0.06);
+    setTimeout(() => tone(920, 210, 0.045, 'sawtooth', 0.045), 55);
+  }
+  function sfxSting() {
+    tone(196, 185, 0.35, 'sawtooth', 0.07);
+    setTimeout(() => tone(155, 146, 0.45, 'sawtooth', 0.08), 180);
+  }
+  function sfxWhoosh() {
+    tone(220, 680, 0.2, 'sine', 0.06);
+  }
+  function sfxFanfare() {
+    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, f * 1.02, 0.25, 'triangle', 0.09), i * 110));
+  }
+
+  // ---- Effekter (Tabloid + Noir-action + Pop-Art-kaos) ----
+  const flashEl = document.getElementById('flash');
+  const burstWrapEl = document.getElementById('sfxWrap');
+  const burstEl = document.getElementById('sfxBurst');
+  const stageEl = document.getElementById('stage');
+  const speedLinesEl = document.getElementById('speedLines');
+  const pageEl = document.getElementById('page');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let burstTimer = null;
+  let spyTimer = null;
+  let speedTimer = null;
+  let fxTimers = [];
+
+  function clearFxTimers() {
+    while (fxTimers.length) clearTimeout(fxTimers.pop());
+  }
+  function scheduleFx(fn, ms) {
+    const id = setTimeout(fn, ms);
+    fxTimers.push(id);
+  }
+
+  function stopSpyPulse() {
+    if (spyTimer) { clearInterval(spyTimer); spyTimer = null; }
+  }
+  function startSpyPulse() {
+    stopSpyPulse();
+    if (!soundOn || !audioCtx) return;
+    let beat = 0;
+    spyTimer = setInterval(() => {
+      if (!soundOn || !audioCtx || curPanelIdx === -1) { stopSpyPulse(); return; }
+      tone(beat % 2 === 0 ? 92 : 82, 65, 0.14, 'triangle', 0.05);
+      beat++;
+    }, 520);
+  }
+  function sfxPaperRustle() {
+    if (!soundOn || !audioCtx) return;
+    tone(420, 260, 0.08, 'triangle', 0.03);
+  }
+
+  function triggerFlash(panelEl) {
+    sfxShutter();
+    if (reducedMotion) return;
+    if (panelEl) {
+      panelEl.classList.remove('glaring');
+      void panelEl.offsetWidth;
+      panelEl.classList.add('glaring');
+    } else {
+      flashEl.style.opacity = '0.55';
+      setTimeout(() => { flashEl.style.opacity = '0'; }, 90);
+    }
+  }
+  function triggerShake() {
+    if (reducedMotion) return;
+    stageEl.classList.remove('shaking');
+    void stageEl.offsetWidth;
+    stageEl.classList.add('shaking');
+  }
+  function triggerSpeedLines() {
+    if (reducedMotion) return;
+    if (speedTimer) clearTimeout(speedTimer);
+    speedLinesEl.classList.add('show');
+    speedTimer = setTimeout(() => speedLinesEl.classList.remove('show'), 480);
+  }
+  function triggerBurst(word) {
+    if (burstTimer) clearTimeout(burstTimer);
+    burstEl.textContent = word;
+    burstWrapEl.classList.remove('show');
+    void burstWrapEl.offsetWidth;
+    burstWrapEl.classList.add('show');
+    tone(130, 88, 0.11, 'triangle', 0.06);
+    burstTimer = setTimeout(() => burstWrapEl.classList.remove('show'), 1050);
+  }
+  function spawnConfetti() {
+    if (reducedMotion) return;
+    for (let i = 0; i < 20; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = `${8 + Math.random() * 84}vw`;
+      c.style.setProperty('--dx', `${(Math.random() - 0.5) * 220}px`);
+      c.style.setProperty('--rot', `${360 + Math.random() * 480}deg`);
+      c.style.animationDuration = `${1.6 + Math.random() * 1.4}s`;
+      c.style.animationDelay = `${Math.random() * 0.25}s`;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3400);
+    }
+  }
+
+  // ---- Seriestrippar & Choose Your Own Adventure ----
+  const STRIPS = {
+    start: {
+      title: 'DEL 1: SKANDALEN PÅ STRANDVÄGEN',
+      overviewText: 'Du ser hela första uppslaget av SE & HÖR! En mystisk silverväska har just tappats på röda mattan utanför Grand Hôtel. Zooma in för att följa dramat!',
+      panels: [
+        {
+          img: 'assets/comic-1-hotel.jpg',
+          caption: '18:42 — GRAND HÔTEL, STOCKHOLM',
+          bubble: '”NEJ! INTE MIN VÄSKA!”',
+          sfx: 'KLANG!',
+          flash: true,
+          shake: true,
+          zoomOrigin: '50% 60%',
+          text: 'Kamerablixtarna smattrar! Mannen i trenchcoat tappar en tung silverväska rakt framför dina fötter på den blöta asfalten.'
+        },
+        {
+          img: 'assets/comic-2-roof.jpg',
+          caption: 'SAMTIDIGT UPPE PÅ TAKÅSARNA...',
+          bubble: '”STOPPA FOTOGRAFEN!”',
+          sfx: 'SVISCH!',
+          flash: false,
+          shake: true,
+          zoomOrigin: '55% 42%',
+          text: 'En skum fotograf rusar iväg över de regnvåta koppartaken medan en helikopter sveper sitt strålkastarljus över natten!'
+        },
+        {
+          img: 'assets/comic-3-limo.jpg',
+          caption: 'I DEN VÄNTANDE LIMOUSINEN...',
+          bubble: '”VAD FINNS DÄRI?”',
+          sfx: 'BLIXT!',
+          flash: true,
+          shake: false,
+          zoomOrigin: '50% 55%',
+          text: 'Dörren till en svart stretch-limo står på glänt — och du skymtar guldbiljetter och ett hemligt USB-minne inuti!'
+        }
+      ],
+      choicePrompt: 'Vad gör du nu? Välj nästa seriestripp!',
+      choices: [
+        { label: '🚁 A: Jaga fotografen över takåsarna!', next: 'roof', cls: '' },
+        { label: '🚘 B: Hoppa in i limousinen med väskan!', next: 'limo', cls: 'choice-b' }
+      ]
+    },
+    roof: {
+      title: 'DEL 2: TAKJAKTEN ÖVER STOCKHOLM',
+      overviewText: 'Regnet öser ner över koppartaken! Helikoptern dånar ovanför och fotografen har nästan kommit undan...',
+      panels: [
+        {
+          img: 'assets/comic-2-roof.jpg',
+          caption: '20 METER ÖVER MARKEN!',
+          bubble: '”DU FÅR ALDRIG BILDERNA!”',
+          sfx: 'DUUNDER!',
+          flash: false,
+          shake: true,
+          zoomOrigin: '45% 45%',
+          text: 'Du kliver försiktigt men bestämt över taknocken. Strålkastaren avslöjar fotografen bara några meter framför dig!'
+        },
+        {
+          img: 'assets/comic-1-hotel.jpg',
+          caption: 'PUBLIKEN NEDANFÖR FLIPPAR UT',
+          bubble: '”KOLLA DÄR UPPE!”',
+          sfx: 'BLIXT!',
+          flash: true,
+          shake: false,
+          zoomOrigin: '35% 45%',
+          text: 'Tiotals paparazzifotografer riktar sina objektiv rakt mot himlen. Hela Stockholm följer dramat live!'
+        },
+        {
+          img: 'assets/comic-4-gala.jpg',
+          caption: 'GALA-SCENEN BARA ETT KVARTER BORT...',
+          bubble: '”DET ÄR DIREKTSÄNDNING!”',
+          sfx: 'EXTRA!',
+          flash: true,
+          shake: true,
+          zoomOrigin: '50% 48%',
+          text: 'Om du får tag på bilderna kan du avslöja årets största scoop rakt på scenen!'
+        }
+      ],
+      choicePrompt: 'Fotografen snubblar vid stuprännan — avgörande val!',
+      choices: [
+        { label: '📸 A: Kasta dig fram och ta kameran!', next: 'end_hero', cls: '' },
+        { label: '📱 B: Ring redaktionen och direktsänd!', next: 'end_scoop', cls: 'choice-b' }
+      ]
+    },
+    limo: {
+      title: 'DEL 2: HEMLIGHETEN I LIMOUSINEN',
+      overviewText: 'Dörren slår igen med ett dovt THUNK. Paparazziblixtarna speglas i de tonade rutorna medan du öppnar väskan...',
+      panels: [
+        {
+          img: 'assets/comic-3-limo.jpg',
+          caption: 'SILVERVÄSKAN KNÄPPS UPP!',
+          bubble: '”HERREGUD... DET ÄR GULD!”',
+          sfx: 'KLICK!',
+          flash: true,
+          shake: false,
+          zoomOrigin: '60% 60%',
+          text: 'Inuti ligger exklusiva VIP-pass och ett hemligt USB-minne märkt ”GALA-HEMLIGHET 2026”!'
+        },
+        {
+          img: 'assets/comic-1-hotel.jpg',
+          caption: 'UTANFÖR FÖNSTRET...',
+          bubble: '”CHAUFFÖREN, KÖR!”',
+          sfx: 'VRROOM!',
+          flash: false,
+          shake: true,
+          zoomOrigin: '60% 55%',
+          text: 'Mannen i trenchcoat springer mot bilen, men limousinen glider majestätiskt ut i Stockholmsnatten.'
+        },
+        {
+          img: 'assets/comic-4-gala.jpg',
+          caption: '5 MINUTER TILL PRISUTDELNINGEN',
+          bubble: '”SHOWTIME!”',
+          sfx: 'KABOOM!',
+          flash: true,
+          shake: true,
+          zoomOrigin: '50% 48%',
+          text: 'Du närmar dig galan med världens hetaste avslöjande i handen!'
+        }
+      ],
+      choicePrompt: 'Vad gör du med det hemliga USB-minnet?',
+      choices: [
+        { label: '💻 A: Spela upp det på galans jätteskärm!', next: 'end_twist', cls: '' },
+        { label: '✨ B: Gå upp på scen och ta emot priset själv!', next: 'end_vip', cls: 'choice-b' }
+      ]
+    }
+  };
+
+  const ENDINGS = {
+    end_hero: {
+      img: 'assets/comic-4-gala.jpg',
+      headline: 'STJÄRNHJÄLTE PÅ FÖRSTASIDAN!',
+      text: 'Du fångar kameran mitt i luften, räddar galans största avslöjande och hyllas med guldregn, konfetti och 100 kamerablixtar!'
+    },
+    end_scoop: {
+      img: 'assets/comic-2-roof.jpg',
+      headline: 'REKORDBESÖK HOS SE & HÖR!',
+      text: 'Din direktsändning från taket kraschar internet i hela Norden. Redaktionen döper om en hel tidningssektion efter dig!'
+    },
+    end_twist: {
+      img: 'assets/comic-3-limo.jpg',
+      headline: 'GALA-KUPPEN CHOCKAR ALLA!',
+      text: 'På jätteskärmen rullas hela hemligheten upp — alla gäster gapar, champagnekorkar flyger och kvällen går till historien!'
+    },
+    end_vip: {
+      img: 'assets/comic-4-gala.jpg',
+      headline: 'DU BLEV ÅRETS HUVUDPERSON!',
+      text: 'Med VIP-passet kliver du rakt upp i strålkastarljuset. Ingen fattar varför — men alla applåderar i fem minuter!'
+    }
+  };
+
+  // ---- State & Camera zoom ----
+  const cameraEl = document.getElementById('camera');
+  const panelsEl = document.getElementById('panels');
+  const stripTitleEl = document.getElementById('stripTitle');
+  const storyLineEl = document.getElementById('storyLine');
+  const btnRowEl = document.getElementById('btnRow');
+
+  let curStripKey = 'start';
+  let curPanelIdx = -1; // -1 = hel seriestripp (overview)
+
+  function applyPanelCameraTransform(idx, instant = false) {
+    const panelEls = Array.from(document.querySelectorAll('.panel'));
+    const target = panelEls[idx];
+    if (!target) return;
+    const stageRect = stageEl.getBoundingClientRect();
+    const uiRect = document.getElementById('uiBar').getBoundingClientRect();
+    const availH = Math.max(220, uiRect.top - 16);
+
+    // Beräkna o-skalad centrumposition via offsetLeft/offsetTop så kameran aldrig hoppar!
+    let ox = 0, oy = 0, el = target;
+    while (el && el !== cameraEl) {
+      ox += el.offsetLeft;
+      oy += el.offsetTop;
+      el = el.offsetParent;
+    }
+    const cx = ox + target.offsetWidth / 2;
+    const cy = oy + target.offsetHeight / 2;
+    const camCenterX = stageRect.width / 2;
+    const camCenterY = stageRect.height / 2;
+    const targetScreenY = availH / 2;
+
+    const rawScale = Math.min(
+      (stageRect.width * 0.78) / target.offsetWidth,
+      (availH * 0.84) / target.offsetHeight
+    );
+    const scale = Math.max(1.0, Math.min(2.05, rawScale));
+    const dx = (camCenterX - cx) * scale;
+    const dy = (targetScreenY - camCenterY) + (camCenterY - cy) * scale;
+
+    cameraEl.style.transition = (reducedMotion || instant)
+      ? 'none'
+      : 'transform 0.9s cubic-bezier(0.22, 0.88, 0.25, 1)';
+    cameraEl.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+  }
+
+  function renderStrip(key) {
+    clearFxTimers();
+    stopSpyPulse();
+    curStripKey = key;
+    curPanelIdx = -1;
+    const strip = STRIPS[key];
+    stripTitleEl.textContent = strip.title;
+    stripTitleEl.classList.remove('sheen');
+    void stripTitleEl.offsetWidth;
+    stripTitleEl.classList.add('sheen');
+
+    pageEl.classList.add('curl');
+    sfxPaperRustle();
+    scheduleFx(() => pageEl.classList.remove('curl'), 520);
+
+    panelsEl.innerHTML = '';
+    strip.panels.forEach((p, idx) => {
+      const div = document.createElement('div');
+      const isRoof = p.img.includes('roof');
+      div.className = 'panel' + (isRoof ? ' fx-rain fx-spotlight' : '');
+      div.innerHTML = `
+        <div class="tape"></div>
+        <img src="${p.img}" alt="Ruta ${idx + 1}" />
+        <div class="panel-rain"></div>
+        <div class="panel-spotlight"></div>
+        <div class="panel-glare"></div>
+        <div class="caption">${p.caption}</div>
+        <div class="bubble">${p.bubble}</div>
+      `;
+      div.addEventListener('click', () => {
+        ensureAudio();
+        focusPanel(idx);
+      });
+      panelsEl.appendChild(div);
+    });
+    setOverview();
+  }
+
+  function setOverview() {
+    clearFxTimers();
+    stopSpyPulse();
+    curPanelIdx = -1;
+    cameraEl.classList.add('overview');
+    cameraEl.style.transform = 'translate(0px, 0px) scale(1)';
+    document.querySelectorAll('.panel').forEach(el => el.classList.remove('active', 'dimmed'));
+    const strip = STRIPS[curStripKey];
+    storyLineEl.textContent = strip.overviewText;
+    btnRowEl.innerHTML = '';
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'comic-btn';
+    nextBtn.textContent = '🔍 Zooma in på ruta 1 →';
+    nextBtn.onclick = () => { ensureAudio(); sfxWhoosh(); focusPanel(0); };
+    btnRowEl.appendChild(nextBtn);
+  }
+
+  function focusPanel(idx) {
+    clearFxTimers();
+    stopSpyPulse();
+    const strip = STRIPS[curStripKey];
+    const pData = strip.panels[idx];
+    curPanelIdx = idx;
+    cameraEl.classList.remove('overview');
+
+    const panelEls = Array.from(document.querySelectorAll('.panel'));
+    panelEls.forEach((el, i) => {
+      el.classList.toggle('active', i === idx);
+      el.classList.toggle('dimmed', i !== idx);
+    });
+
+    const target = panelEls[idx];
+    storyLineEl.textContent = pData.text;
+    btnRowEl.innerHTML = '';
+
+    if (idx < strip.panels.length - 1) {
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'comic-btn';
+      nextBtn.textContent = `Nästa ruta (${idx + 2}/${strip.panels.length}) →`;
+      nextBtn.onclick = () => { ensureAudio(); sfxWhoosh(); focusPanel(idx + 1); };
+      btnRowEl.appendChild(nextBtn);
+    } else {
+      // Sista rutan → visa Choose Your Own Adventure-val!
+      storyLineEl.innerHTML = `${pData.text}<br><span style="color:#e60026;">${strip.choicePrompt}</span>`;
+      strip.choices.forEach(ch => {
+        const b = document.createElement('button');
+        b.className = `comic-btn is-choice ${ch.cls}`;
+        b.textContent = ch.label;
+        b.onclick = () => {
+          ensureAudio();
+          triggerFlash();
+          if (ENDINGS[ch.next]) {
+            showEnding(ch.next);
+          } else {
+            renderStrip(ch.next);
+          }
+        };
+        btnRowEl.appendChild(b);
+      });
+    }
+
+    // Mät EFTER att #uiBar uppdaterats så rutan aldrig skyms på mobil
+    applyPanelCameraTransform(idx, false);
+
+    // Kombinerade effekter från alla 3 stilar!
+    if (pData.flash) scheduleFx(() => triggerFlash(target), 240);
+    if (pData.shake) {
+      scheduleFx(triggerShake, 300);
+      scheduleFx(triggerSpeedLines, 260);
+    }
+    if (pData.img.includes('roof')) startSpyPulse();
+    scheduleFx(() => triggerBurst(pData.sfx), 360);
+    if (!pData.flash) sfxSting();
+  }
+
+  function showEnding(endKey) {
+    clearFxTimers();
+    stopSpyPulse();
+    const e = ENDINGS[endKey];
+    document.getElementById('endImg').src = e.img;
+    document.getElementById('endHeadline').textContent = e.headline;
+    document.getElementById('endText').textContent = e.text;
+    document.getElementById('endingModal').classList.add('show');
+    sfxFanfare();
+    triggerBurst('EXTRA!');
+    spawnConfetti();
+  }
+
+  addEventListener('resize', () => {
+    if (curPanelIdx >= 0) applyPanelCameraTransform(curPanelIdx, true);
+  });
+
+  document.getElementById('overviewBtn').addEventListener('click', () => {
+    ensureAudio();
+    sfxWhoosh();
+    setOverview();
+  });
+  document.getElementById('soundBtn').addEventListener('click', (e) => {
+    soundOn = !soundOn;
+    e.target.textContent = soundOn ? '🔊 Ljud' : '🔇 Tyst';
+    if (!soundOn) {
+      stopSpyPulse();
+    } else if (curPanelIdx >= 0 && STRIPS[curStripKey].panels[curPanelIdx]?.img.includes('roof')) {
+      ensureAudio();
+      startSpyPulse();
+    }
+  });
+  document.getElementById('replayBtn').addEventListener('click', () => {
+    ensureAudio();
+    document.getElementById('endingModal').classList.remove('show');
+    renderStrip('start');
+  });
+
+  renderStrip('start');
+})();
+</script>
+</body>
+</html>
