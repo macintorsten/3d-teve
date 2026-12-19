@@ -1,7 +1,8 @@
-const CACHE_NAME = 'sr-amp-shell-v1';
+const CACHE_NAME = 'sr-amp-shell-v2';
 const APP_SHELL = [
   './',
   './index.html',
+  './bg-folkhem.jpg',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
@@ -30,6 +31,7 @@ self.addEventListener('fetch', (event) => {
     event.request.method !== 'GET' ||
     url.origin !== self.location.origin ||
     url.pathname.endsWith('.mp3') ||
+    url.hostname.includes('sr.se') ||
     url.hostname.includes('sverigesradio.se') ||
     url.hostname.includes('api.sr.se')
   ) {

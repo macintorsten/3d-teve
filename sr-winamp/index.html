@@ -3,360 +3,264 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>SR-AMP — Sveriges Radio PWA</title>
-<meta name="description" content="Modern Winamp-inspirerad Sveriges Radio-spelare (PWA) för Windows och mobil." />
-<meta name="theme-color" content="#0b0e1a" />
+<title>Sveriges Radio — 1979</title>
+<meta name="description" content="Enkel fotorealistisk Sveriges Radio-spelare för P1–P4 i gammalt svenskt folkhemstema." />
+<meta name="theme-color" content="#1e140b" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="SR-AMP" />
-<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="SR Radio" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <style>
-  :root {
-    --bg: #070a14;
-    --bg-grad: radial-gradient(circle at 20% 0%, #1a2448 0%, #070a14 58%);
-    --panel: rgba(18, 22, 38, 0.94);
-    --panel-2: rgba(12, 15, 28, 0.96);
-    --bevel: rgba(255, 255, 255, 0.14);
-    --bevel-dark: rgba(0, 0, 0, 0.65);
-    --text: #eef4ff;
-    --muted: #8ea0c6;
-    --lcd-bg: #04090f;
-    --lcd-text: #38f3ff;
-    --accent: #00e5ff;
-    --accent-2: #ffd166;
-    --accent-3: #ff5d8f;
-    --btn-bg: linear-gradient(180deg, #2b3352 0%, #171c31 100%);
-    --btn-active: linear-gradient(180deg, #00e5ff 0%, #0099bb 100%);
-    --shadow: 0 22px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255,255,255,0.12);
-    --title-bg: linear-gradient(90deg, #0e1730 0%, #1b2c59 50%, #0e1730 100%);
-  }
-
-  body[data-skin="gold"] {
-    --bg: #120d08;
-    --bg-grad: radial-gradient(circle at 50% 0%, #3a2612 0%, #120d08 62%);
-    --panel: rgba(34, 24, 15, 0.95);
-    --panel-2: rgba(22, 15, 9, 0.96);
-    --bevel: rgba(255, 209, 130, 0.25);
-    --text: #fff3dd;
-    --muted: #c7a980;
-    --lcd-bg: #0e0904;
-    --lcd-text: #ffbe55;
-    --accent: #ffae34;
-    --accent-2: #ffe599;
-    --accent-3: #ff6b4a;
-    --btn-bg: linear-gradient(180deg, #4b3420 0%, #2b1d11 100%);
-    --btn-active: linear-gradient(180deg, #ffbf47 0%, #d97a16 100%);
-    --title-bg: linear-gradient(90deg, #291a0d 0%, #5c3a18 50%, #291a0d 100%);
-  }
-
-  body[data-skin="tabloid"] {
-    --bg: #1b0509;
-    --bg-grad: radial-gradient(circle at 50% 0%, #630c18 0%, #180408 65%);
-    --panel: #fff038;
-    --panel-2: #121212;
-    --bevel: #111111;
-    --text: #111111;
-    --muted: #3d3500;
-    --lcd-bg: #0d0d0d;
-    --lcd-text: #ffe600;
-    --accent: #e60023;
-    --accent-2: #ffeb3b;
-    --accent-3: #00d2ff;
-    --btn-bg: linear-gradient(180deg, #ffffff 0%, #e6d600 100%);
-    --btn-active: linear-gradient(180deg, #ff2143 0%, #b8001d 100%);
-    --title-bg: linear-gradient(90deg, #d9001b 0%, #ff1e3a 50%, #d9001b 100%);
-  }
-
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
   html, body {
-    min-height: 100%;
-    background: var(--bg);
-    background-image: var(--bg-grad);
-    color: var(--text);
-    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-    line-height: 1.35;
+    height: 100%;
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #f6e7cb;
+    background: #1a1109;
+    overflow: hidden;
   }
 
-  body {
+  .scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-    overflow-x: hidden;
+    justify-content: flex-end;
+    padding: max(18px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    background:
+      linear-gradient(180deg, rgba(16, 10, 5, 0.25) 0%, rgba(16, 10, 5, 0.15) 38%, rgba(12, 7, 3, 0.78) 100%),
+      url('bg-folkhem.jpg') center center / cover no-repeat;
   }
 
-  /* Camera flash for Se & Hör skin */
-  #flash {
+  /* Subtle nostalgic film grain */
+  .scene::after {
+    content: "";
     position: fixed;
     inset: 0;
-    background: #fff;
-    opacity: 0;
     pointer-events: none;
-    z-index: 100;
-    transition: opacity 0.25s ease-out;
+    background: radial-gradient(circle at 50% 42%, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
   }
-  #flash.pop { opacity: 0.78; transition: none; }
 
-  #sticker {
-    position: fixed;
-    top: 18px;
+  .header {
+    position: absolute;
+    top: max(18px, env(safe-area-inset-top));
+    left: 18px;
     right: 18px;
-    background: #e60023;
-    color: #fff038;
-    font-weight: 900;
-    font-size: 18px;
-    letter-spacing: 0.06em;
-    padding: 8px 16px;
-    border: 3px solid #111;
-    box-shadow: 5px 5px 0 #111;
-    transform: rotate(8deg) scale(0);
-    opacity: 0;
-    pointer-events: none;
-    z-index: 101;
-    transition: transform 0.22s cubic-bezier(.2,1.6,.4,1), opacity 0.25s ease;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.85);
   }
-  #sticker.show { transform: rotate(-6deg) scale(1); opacity: 1; }
 
-  .stack {
+  .title {
+    font-size: clamp(20px, 4.5vw, 28px);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #ffe3b0;
+  }
+  .era {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #e6c68f;
+    opacity: 0.9;
+  }
+
+  .radio-panel {
+    position: relative;
+    z-index: 2;
     width: min(460px, 100%);
+    background: linear-gradient(180deg, rgba(56, 35, 19, 0.88) 0%, rgba(30, 18, 9, 0.93) 100%);
+    border: 2px solid rgba(214, 169, 98, 0.45);
+    border-radius: 16px;
+    padding: 18px 18px 16px;
+    box-shadow:
+      0 22px 55px rgba(0, 0, 0, 0.72),
+      inset 0 1px 0 rgba(255, 224, 166, 0.28),
+      inset 0 -2px 10px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 14px;
   }
 
-  .module {
-    background: var(--panel);
-    border: 1px solid var(--bevel);
-    border-radius: 16px;
-    box-shadow: var(--shadow);
-    overflow: hidden;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-  }
-  body[data-skin="tabloid"] .module {
-    border: 3px solid #111;
-    border-radius: 10px;
-    box-shadow: 6px 6px 0 #111;
-  }
-
-  /* Titlebar */
-  .titlebar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    background: var(--title-bg);
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--bevel-dark);
-    color: #eef4ff;
-    user-select: none;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-weight: 900;
-    font-size: 13px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-  .brand .bolt {
-    display: inline-grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 6px;
-    background: linear-gradient(135deg, #ffd166, #ff9f1c);
-    color: #14121d;
-    font-size: 12px;
-    box-shadow: 0 0 10px rgba(255, 209, 102, 0.45);
-  }
-  .tb-actions {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    flex-wrap: nowrap;
-  }
-  .chip {
-    background: rgba(255,255,255,0.12);
-    border: 1px solid rgba(255,255,255,0.22);
-    color: #fff;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    padding: 4px 7px;
-    border-radius: 999px;
-    cursor: pointer;
-    text-transform: uppercase;
-    transition: transform 0.1s ease, background 0.15s ease;
-    white-space: nowrap;
-  }
-  .chip:hover { background: rgba(255,255,255,0.22); }
-  .chip:active { transform: scale(0.95); }
-  .chip.active {
-    background: var(--accent);
-    color: #08101c;
-    border-color: transparent;
-  }
-  .chip.install {
-    background: linear-gradient(135deg, #ffd166, #ff9f1c);
-    color: #14121d;
-    border: none;
-  }
-  body[data-skin="tabloid"] .chip.active { color: #fff; }
-
-  /* LCD Display */
-  .deck-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-
-  .lcd {
-    background: var(--lcd-bg);
-    border: 2px solid rgba(0, 0, 0, 0.85);
-    box-shadow: inset 0 2px 12px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.12);
-    border-radius: 10px;
-    padding: 10px;
-    display: grid;
-    grid-template-columns: 74px 1fr;
-    gap: 10px;
-    align-items: center;
+  /* Warm amber backlit frequency dial */
+  .dial {
     position: relative;
-  }
-
-  .art {
-    width: 74px;
-    height: 74px;
-    border-radius: 8px;
-    background: #141b2e;
-    border: 1px solid rgba(255,255,255,0.14);
+    height: 62px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #3b240c 0%, #6b4111 45%, #4a2c0c 100%);
+    border: 2px solid #211307;
+    box-shadow:
+      inset 0 0 22px rgba(255, 174, 66, 0.55),
+      0 1px 0 rgba(255, 232, 184, 0.22);
     overflow: hidden;
-    display: grid;
-    place-items: center;
-    font-size: 28px;
-    flex-shrink: 0;
-  }
-  .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-  .lcd-right { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-
-  .lcd-top {
     display: flex;
-    align-items: baseline;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 16px;
+  }
+
+  .dial-ticks {
+    display: flex;
     justify-content: space-between;
-    gap: 8px;
-  }
-  .timer {
-    font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
-    font-size: 24px;
-    font-weight: 800;
-    color: var(--lcd-text);
-    letter-spacing: 0.04em;
-    text-shadow: 0 0 10px color-mix(in srgb, var(--lcd-text) 55%, transparent);
-    line-height: 1;
-  }
-  .badges { display: flex; gap: 4px; align-items: center; }
-  .badge {
-    font-family: ui-monospace, monospace;
-    font-size: 10px;
-    font-weight: 800;
-    padding: 2px 5px;
-    border-radius: 4px;
-    background: rgba(255,255,255,0.08);
-    color: var(--muted);
-    border: 1px solid rgba(255,255,255,0.1);
-  }
-  .badge.live {
-    background: #e60023;
-    color: #fff;
-    border-color: #ff6b81;
-    animation: pulse 1.6s infinite ease-in-out;
-  }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
-
-  .marquee-wrap {
-    overflow: hidden;
-    white-space: nowrap;
-    background: rgba(255,255,255,0.04);
-    border-radius: 5px;
-    padding: 4px 6px;
-    border: 1px solid rgba(255,255,255,0.06);
-  }
-  .marquee {
-    display: inline-block;
-    font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--lcd-text);
-    padding-right: 40px;
-  }
-  .marquee.scroll { animation: scrollText 14s linear infinite; }
-  @keyframes scrollText {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
-  }
-
-  .sub-meta {
+    font-family: ui-monospace, Consolas, monospace;
     font-size: 11px;
-    color: #9bb1d6;
+    font-weight: 700;
+    color: #ffe2a4;
+    text-shadow: 0 0 6px rgba(255, 174, 66, 0.8);
+    letter-spacing: 0.04em;
+    opacity: 0.92;
+  }
+
+  .dial-line {
+    margin-top: 6px;
+    height: 8px;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(255, 224, 150, 0.65) 0 1px,
+      transparent 1px 10px
+    );
+    border-top: 1px solid rgba(255, 224, 150, 0.35);
+  }
+
+  .needle {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 15%;
+    width: 3px;
+    border-radius: 2px;
+    background: #ff4726;
+    box-shadow: 0 0 10px rgba(255, 71, 38, 0.95);
+    transition: left 0.45s cubic-bezier(.25,.85,.3,1);
+  }
+
+  .now-playing {
+    text-align: center;
+    min-height: 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+  .now-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffe6b8;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  body[data-skin="tabloid"] .sub-meta { color: #ffe600; opacity: 0.85; }
-
-  /* Visualizer canvas */
-  .vis-wrap {
-    position: relative;
-    background: #03060c;
-    border-radius: 9px;
-    border: 1px solid rgba(255,255,255,0.12);
+  .now-sub {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 12px;
+    color: #d7bd91;
+    white-space: nowrap;
     overflow: hidden;
-    cursor: pointer;
-    height: 78px;
-  }
-  canvas#vis { display: block; width: 100%; height: 100%; }
-  .vis-label {
-    position: absolute;
-    top: 4px;
-    right: 7px;
-    font-family: ui-monospace, monospace;
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: rgba(255,255,255,0.55);
-    pointer-events: none;
-    text-transform: uppercase;
+    text-overflow: ellipsis;
   }
 
-  /* Sliders */
-  .sliders {
+  /* 4 big tactile brushed-aluminum buttons */
+  .buttons {
     display: grid;
-    grid-template-columns: 1.5fr 1fr;
-    gap: 12px;
-    align-items: center;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
   }
-  .slider-group { display: flex; flex-direction: column; gap: 3px; }
-  .slider-head {
+
+  .ch-btn {
+    appearance: none;
+    border: 1px solid #8a7352;
+    border-radius: 10px;
+    padding: 16px 6px;
+    background: linear-gradient(180deg, #dcd5c9 0%, #b5ab9b 58%, #9b907e 100%);
+    color: #1f140a;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow:
+      0 5px 0 #4d3d28,
+      0 8px 16px rgba(0, 0, 0, 0.48),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.18s ease;
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .ch-btn small {
     font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
+    opacity: 0.72;
+  }
+  .ch-btn:hover { filter: brightness(1.06); }
+  .ch-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #4d3d28, 0 3px 8px rgba(0, 0, 0, 0.45);
+  }
+  .ch-btn.active {
+    background: linear-gradient(180deg, #ffdf9a 0%, #e5a93c 60%, #c88620 100%);
+    color: #1a0f05;
+    border-color: #ffeab8;
+    box-shadow:
+      0 2px 0 #6e450a,
+      0 0 20px rgba(255, 190, 74, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    transform: translateY(2px);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 2px;
+  }
+
+  .stop-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 210, 140, 0.35);
+    border-radius: 999px;
+    background: rgba(20, 12, 6, 0.72);
+    color: #f4d8a6;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .stop-btn:hover { background: rgba(60, 32, 14, 0.9); }
+
+  .vol-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 12px;
+    color: #e6cca0;
   }
   input[type="range"] {
     -webkit-appearance: none;
     appearance: none;
-    width: 100%;
-    height: 8px;
+    flex: 1;
+    height: 6px;
     border-radius: 999px;
-    background: rgba(0, 0, 0, 0.45);
-    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 215, 150, 0.25);
     outline: none;
-    cursor: pointer;
   }
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
@@ -364,1046 +268,196 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background: linear-gradient(180deg, #fff 0%, var(--accent) 100%);
-    border: 2px solid #0b0e1a;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    background: radial-gradient(circle at 35% 35%, #fff2d6, #c69648);
+    border: 2px solid #2b1908;
+    cursor: pointer;
   }
   input[type="range"]::-moz-range-thumb {
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background: linear-gradient(180deg, #fff 0%, var(--accent) 100%);
-    border: 2px solid #0b0e1a;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
-  }
-
-  /* Transport buttons */
-  .transport {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr) auto;
-    gap: 6px;
-    align-items: center;
-  }
-  .tbtn {
-    background: var(--btn-bg);
-    color: var(--text);
-    border: 1px solid var(--bevel);
-    border-radius: 10px;
-    height: 44px;
-    font-size: 17px;
-    font-weight: 800;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    box-shadow: 0 3px 0 rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.16);
-    transition: transform 0.08s ease, filter 0.12s ease;
-    user-select: none;
-  }
-  .tbtn:hover { filter: brightness(1.12); }
-  .tbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.4); }
-  .tbtn.active {
-    background: var(--btn-active);
-    color: #06101c;
-    border-color: transparent;
-  }
-  body[data-skin="tabloid"] .tbtn { border: 2px solid #111; color: #111; }
-  body[data-skin="tabloid"] .tbtn.active { color: #fff; }
-  .tbtn.small {
-    font-size: 11px;
-    padding: 0 10px;
-    letter-spacing: 0.06em;
-  }
-
-  /* EQ Module */
-  .eq-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
-  .eq-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .eq-presets { display: flex; gap: 4px; flex-wrap: wrap; }
-  .eq-btn {
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.15);
-    color: var(--text);
-    font-size: 10px;
-    font-weight: 800;
-    padding: 4px 8px;
-    border-radius: 7px;
-    cursor: pointer;
-    text-transform: uppercase;
-  }
-  .eq-btn.active { background: var(--accent); color: #07101d; border-color: transparent; }
-  body[data-skin="tabloid"] .eq-btn { background: #111; color: #fff038; border-color: #111; }
-  body[data-skin="tabloid"] .eq-btn.active { background: #e60023; color: #fff; }
-
-  .eq-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-  }
-  .eq-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    background: rgba(0,0,0,0.22);
-    border-radius: 9px;
-    padding: 8px 6px;
-    border: 1px solid rgba(255,255,255,0.07);
-  }
-  .eq-col .val {
-    font-family: ui-monospace, monospace;
-    font-size: 10px;
-    color: var(--accent);
-    font-weight: 700;
-  }
-  body[data-skin="tabloid"] .eq-col .val { color: #b8001d; }
-  .eq-col .lbl { font-size: 10px; font-weight: 800; color: var(--muted); }
-  .eq-col input[type="range"] { height: 7px; }
-
-  /* Playlist / Channel List */
-  .pl-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
-  .pl-tools { display: flex; gap: 6px; }
-  .search {
-    flex: 1;
-    background: rgba(0,0,0,0.4);
-    border: 1px solid rgba(255,255,255,0.16);
-    border-radius: 9px;
-    padding: 8px 11px;
-    color: #fff;
-    font-size: 13px;
-    outline: none;
-  }
-  .search::placeholder { color: rgba(255,255,255,0.45); }
-  body[data-skin="tabloid"] .search { background: #111; color: #fff038; border: 2px solid #111; }
-
-  .cats { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-  .cats::-webkit-scrollbar { display: none; }
-  .cat {
-    flex-shrink: 0;
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.14);
-    color: var(--text);
-    font-size: 11px;
-    font-weight: 700;
-    padding: 5px 10px;
-    border-radius: 999px;
-    cursor: pointer;
-  }
-  .cat.active { background: var(--accent); color: #07101c; border-color: transparent; }
-  body[data-skin="tabloid"] .cat { background: #111; color: #fff; border-color: #111; }
-  body[data-skin="tabloid"] .cat.active { background: #e60023; color: #fff038; }
-
-  .channels {
-    background: var(--lcd-bg);
-    border: 2px solid rgba(0,0,0,0.85);
-    border-radius: 10px;
-    max-height: 290px;
-    overflow-y: auto;
-    padding: 4px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .ch {
-    display: grid;
-    grid-template-columns: 28px 1fr auto;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 9px;
-    border-radius: 7px;
-    cursor: pointer;
-    color: #d6e4ff;
-    font-size: 13px;
-    font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-    transition: background 0.12s ease;
-    user-select: none;
-  }
-  .ch:hover { background: rgba(255,255,255,0.08); }
-  .ch.active {
-    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 32%, transparent), transparent);
-    color: var(--lcd-text);
-    font-weight: 800;
-    border-left: 3px solid var(--accent);
-  }
-  .ch .idx { opacity: 0.55; font-size: 11px; }
-  .ch .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ch .fav {
-    background: none;
-    border: none;
-    color: rgba(255,255,255,0.3);
-    font-size: 17px;
-    cursor: pointer;
-    padding: 2px 5px;
-    line-height: 1;
-  }
-  .ch .fav.on { color: #ffd166; }
-
-  .status-line {
-    font-size: 11px;
-    color: var(--muted);
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 0 2px;
-  }
-  .hidden { display: none !important; }
-
-  .footer {
-    margin-top: 12px;
-    font-size: 11px;
-    color: rgba(255,255,255,0.52);
-    text-align: center;
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .footer a { color: #ffe66d; text-decoration: none; font-weight: 700; }
-
-  /* Install modal for iOS / fallback */
-  .modal-bg {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.72);
-    display: grid;
-    place-items: center;
-    padding: 18px;
-    z-index: 90;
-  }
-  .modal {
-    width: min(380px, 100%);
-    background: #14192b;
-    color: #eef4ff;
-    border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 18px;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.7);
-  }
-  .modal h2 { font-size: 18px; color: #ffd166; }
-  .modal p, .modal li { font-size: 13px; color: #d5e0f5; line-height: 1.45; }
-  .modal ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
-  .modal button {
-    align-self: flex-end;
-    background: linear-gradient(135deg, #ffd166, #ff9f1c);
-    color: #14121d;
-    border: none;
-    border-radius: 999px;
-    padding: 8px 18px;
-    font-weight: 800;
+    background: radial-gradient(circle at 35% 35%, #fff2d6, #c69648);
+    border: 2px solid #2b1908;
     cursor: pointer;
   }
 
-  @media (max-width: 420px) {
-    .timer { font-size: 20px; }
-    .lcd { grid-template-columns: 62px 1fr; padding: 8px; }
-    .art { width: 62px; height: 62px; }
-    .eq-grid { grid-template-columns: repeat(2, 1fr); }
-    .transport { grid-template-columns: repeat(5, 1fr); }
-    .tbtn.small { grid-column: 1 / -1; height: 34px; }
+  @media (max-width: 390px) {
+    .buttons { gap: 7px; }
+    .ch-btn { padding: 14px 4px; font-size: 20px; }
   }
 </style>
 </head>
-<body data-skin="neo">
-  <div id="flash"></div>
-  <div id="sticker">EXKLUSIVT!</div>
+<body>
+  <div class="scene">
+    <header class="header">
+      <div>
+        <div class="title">SVERIGES RADIO</div>
+        <div class="era">Folkhemmet • Direktsändning</div>
+      </div>
+      <div class="era" id="lamp">● AV</div>
+    </header>
 
-  <main class="stack">
-    <!-- 1. MAIN PLAYER DECK -->
-    <section class="module" aria-label="Huvudspelare">
-      <div class="titlebar">
-        <div class="brand">
-          <span class="bolt">⚡</span>
-          <span>SR-AMP 2026</span>
+    <section class="radio-panel" aria-label="Sveriges Radio P1 till P4">
+      <div class="dial" aria-hidden="true">
+        <div class="dial-ticks">
+          <span>P1 · 92.4</span>
+          <span>P2 · 96.2</span>
+          <span>P3 · 99.3</span>
+          <span>P4 · 103.3</span>
         </div>
-        <div class="tb-actions">
-          <button class="chip active" data-skin-btn="neo" title="Neo Winamp">Neo</button>
-          <button class="chip" data-skin-btn="gold" title="Nordic Amber">Guld</button>
-          <button class="chip" data-skin-btn="tabloid" title="Se & Hör-läge">S&amp;H</button>
-          <button class="chip install" id="btnInstall" title="Installera som app">Installera</button>
-        </div>
+        <div class="dial-line"></div>
+        <div class="needle" id="needle"></div>
       </div>
 
-      <div class="deck-body">
-        <div class="lcd">
-          <div class="art" id="artBox">📻</div>
-          <div class="lcd-right">
-            <div class="lcd-top">
-              <div class="timer" id="timer">00:00</div>
-              <div class="badges">
-                <span class="badge live" id="liveBadge">LIVE</span>
-                <span class="badge">MP3</span>
-                <span class="badge" id="audioModeBadge">STEREO</span>
-              </div>
-            </div>
-            <div class="marquee-wrap">
-              <div class="marquee" id="marquee">Välj en Sveriges Radio-kanal och tryck ▶</div>
-            </div>
-            <div class="sub-meta" id="subMeta">Sveriges Radio • Redo att spela</div>
-          </div>
-        </div>
+      <div class="now-playing">
+        <div class="now-title" id="nowTitle">Välj kanal nedan</div>
+        <div class="now-sub" id="nowSub">Tryck på P1, P2, P3 eller P4</div>
+      </div>
 
-        <div class="vis-wrap" id="visWrap" title="Klicka för att byta visualiserare (V)">
-          <canvas id="vis"></canvas>
-          <div class="vis-label" id="visLabel">BARS • tryck för nästa</div>
-        </div>
+      <div class="buttons">
+        <button class="ch-btn" data-ch="p1">P1<small>Nyheter</small></button>
+        <button class="ch-btn" data-ch="p2">P2<small>Klassiskt</small></button>
+        <button class="ch-btn" data-ch="p3">P3<small>Musik</small></button>
+        <button class="ch-btn" data-ch="p4">P4<small>Sthlm</small></button>
+      </div>
 
-        <div class="sliders">
-          <div class="slider-group">
-            <div class="slider-head"><span>Volym</span><span id="volLbl">85%</span></div>
-            <input type="range" id="vol" min="0" max="1" step="0.01" value="0.85" aria-label="Volym" />
-          </div>
-          <div class="slider-group">
-            <div class="slider-head"><span>Balans</span><span id="panLbl">C</span></div>
-            <input type="range" id="pan" min="-1" max="1" step="0.05" value="0" aria-label="Balans" />
-          </div>
-        </div>
-
-        <div class="transport">
-          <button class="tbtn" id="btnPrev" title="Föregående kanal (←)">⏮</button>
-          <button class="tbtn" id="btnPlay" title="Spela (Space)">▶</button>
-          <button class="tbtn" id="btnPause" title="Pausa">⏸</button>
-          <button class="tbtn" id="btnStop" title="Stoppa">⏹</button>
-          <button class="tbtn" id="btnNext" title="Nästa kanal (→)">⏭</button>
-          <button class="tbtn small" id="btnEqToggle" title="Visa/dölj EQ">EQ</button>
-        </div>
+      <div class="controls">
+        <button class="stop-btn" id="stopBtn">⏹ Stopp</button>
+        <label class="vol-wrap">
+          <span>Volym</span>
+          <input type="range" id="vol" min="0" max="1" step="0.02" value="0.9" aria-label="Volym" />
+        </label>
       </div>
     </section>
-
-    <!-- 2. EQUALIZER MODULE -->
-    <section class="module" id="eqModule" aria-label="Equalizer">
-      <div class="titlebar">
-        <div class="brand"><span>🎛️</span><span>EQ • RIKTIG AUDIO</span></div>
-        <div class="tb-actions">
-          <button class="chip active" id="btnEqOn">ON</button>
-        </div>
-      </div>
-      <div class="eq-body">
-        <div class="eq-top">
-          <div class="eq-presets">
-            <button class="eq-btn active" data-preset="flat">Flat</button>
-            <button class="eq-btn" data-preset="bass">Bas</button>
-            <button class="eq-btn" data-preset="voice">Tal/P1</button>
-            <button class="eq-btn" data-preset="club">Klubb</button>
-            <button class="eq-btn" data-preset="pizza">Pizzeria</button>
-          </div>
-        </div>
-        <div class="eq-grid">
-          <div class="eq-col">
-            <span class="val" id="preVal">0 dB</span>
-            <input type="range" id="eqPre" min="-12" max="12" step="1" value="0" aria-label="Preamp" />
-            <span class="lbl">PRE</span>
-          </div>
-          <div class="eq-col">
-            <span class="val" id="lowVal">0 dB</span>
-            <input type="range" id="eqLow" min="-12" max="12" step="1" value="0" aria-label="Bas" />
-            <span class="lbl">BAS</span>
-          </div>
-          <div class="eq-col">
-            <span class="val" id="midVal">0 dB</span>
-            <input type="range" id="eqMid" min="-12" max="12" step="1" value="0" aria-label="Mellanregister" />
-            <span class="lbl">MID</span>
-          </div>
-          <div class="eq-col">
-            <span class="val" id="highVal">0 dB</span>
-            <input type="range" id="eqHigh" min="-12" max="12" step="1" value="0" aria-label="Diskant" />
-            <span class="lbl">HIGH</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. PLAYLIST / CHANNEL BROWSER -->
-    <section class="module" aria-label="Kanaler">
-      <div class="titlebar">
-        <div class="brand"><span>📡</span><span>SR-PL • KANALER</span></div>
-        <div class="tb-actions">
-          <span class="chip" id="countBadge">0 st</span>
-        </div>
-      </div>
-      <div class="pl-body">
-        <div class="pl-tools">
-          <input class="search" id="search" type="search" placeholder="Sök kanal (t.ex. P3, Göteborg, Din Gata)..." aria-label="Sök kanal" />
-        </div>
-        <div class="cats" id="cats">
-          <button class="cat active" data-cat="all">Alla</button>
-          <button class="cat" data-cat="fav">★ Favoriter</button>
-          <button class="cat" data-cat="riks">Riks</button>
-          <button class="cat" data-cat="p4">P4 Lokalt</button>
-          <button class="cat" data-cat="other">Övrigt</button>
-        </div>
-        <div class="channels" id="channelList" role="listbox" aria-label="Radiokanaler"></div>
-        <div class="status-line">
-          <span id="statusTxt">Hämtar Sveriges Radios kanallista...</span>
-          <span>Space • ← → • V</span>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <a href="../index.html">← Tillbaka till 3D-TEVE</a>
-    <span>Ljud &amp; data: Sveriges Radios öppna API</span>
-  </footer>
-
-  <!-- Install guide modal -->
-  <div class="modal-bg hidden" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
-    <div class="modal">
-      <h2 id="installTitle">Installera SR-AMP som app</h2>
-      <p>Du kan köra spelaren i eget fönster utan webbläsarfält:</p>
-      <ul>
-        <li><strong>Windows (Chrome / Edge):</strong> Klicka på installationsikonen i adressfältet (<em>Installera SR-AMP</em>) eller menyn → <em>Appar</em> → <em>Installera denna webbplats som en app</em>.</li>
-        <li><strong>Android (Chrome):</strong> Öppna menyn (⋮) → <em>Installera app</em> eller <em>Lägg till på startskärmen</em>.</li>
-        <li><strong>iPhone / iPad (Safari):</strong> Tryck på <em>Dela</em>-ikonen (⬆) → <em>Lägg till på hemskärmen</em>.</li>
-      </ul>
-      <button id="closeModal">Uppfattat!</button>
-    </div>
   </div>
 
-  <audio id="player" crossorigin="anonymous" preload="none"></audio>
+  <!-- Ren audio-tagg utan crossorigin eller AudioContext för pålitligt ljud -->
+  <audio id="audio" preload="none" playsinline></audio>
 
 <script>
 (() => {
-  const FALLBACK_CHANNELS = [
-    { id: 132, name: 'P1', channeltype: 'Rikskanal', tagline: 'Fördjupning, nyheter och samhälle', liveaudio: { url: 'https://www.sverigesradio.se/topsy/direkt/srapi/132.mp3' } },
-    { id: 163, name: 'P2', channeltype: 'Rikskanal', tagline: 'Klassiskt, jazz och folkmusik', liveaudio: { url: 'https://www.sverigesradio.se/topsy/direkt/srapi/163.mp3' } },
-    { id: 164, name: 'P3', channeltype: 'Rikskanal', tagline: 'Musik, humor och populärkultur', liveaudio: { url: 'https://www.sverigesradio.se/topsy/direkt/srapi/164.mp3' } },
-    { id: 701, name: 'P4 Stockholm', channeltype: 'Lokal kanal', tagline: 'Sveriges Radio i Stockholm', liveaudio: { url: 'https://www.sverigesradio.se/topsy/direkt/srapi/701.mp3' } },
-    { id: 212, name: 'P4 Göteborg', channeltype: 'Lokal kanal', tagline: 'Sveriges Radio i Göteborg', liveaudio: { url: 'https://www.sverigesradio.se/topsy/direkt/srapi/212.mp3' } },
-    { id: 207, name: 'P4 Malmöhus', channeltype: 'Lokal kanal', tagline: 'Sveriges Radio i Skåne', liveaudio: { url: 'https://www.sverigesradio.se/topsy/direkt/srapi/207.mp3' } },
-    { id: 2576, name: 'P3 Din Gata', channeltype: 'Extra kanal', tagline: 'Hiphop, R&B och ny svensk musik', liveaudio: { url: 'https://www.sverigesradio.se/topsy/direkt/srapi/2576.mp3' } },
-    { id: 1603, name: 'P2 Klassiskt', channeltype: 'Extra kanal', tagline: 'Klassisk musik dygnet runt', liveaudio: { url: 'https://www.sverigesradio.se/topsy/direkt/srapi/1603.mp3' } }
-  ];
-
-  const EQ_PRESETS = {
-    flat:  { pre: 0, low: 0, mid: 0, high: 0 },
-    bass:  { pre: -1, low: 7, mid: -1, high: 2 },
-    voice: { pre: 0, low: -3, mid: 5, high: 2 },
-    club:  { pre: -2, low: 6, mid: -2, high: 5 },
-    pizza: { pre: 1, low: 4, mid: 3, high: -1 }
+  const CHANNELS = {
+    p1: { id: 132, name: 'Sveriges Radio P1', url: 'https://live1.sr.se/p1-mp3-96', pos: '12%' },
+    p2: { id: 163, name: 'Sveriges Radio P2', url: 'https://live1.sr.se/p2-mp3-96', pos: '37%' },
+    p3: { id: 164, name: 'Sveriges Radio P3', url: 'https://live1.sr.se/p3-mp3-96', pos: '62%' },
+    p4: { id: 701, name: 'P4 Stockholm',      url: 'https://live1.sr.se/p4sth-mp3-96', pos: '88%' }
   };
 
-  const VIS_MODES = ['bars', 'mirror', 'wave', 'oven'];
-  const TABLOID_STICKERS = ['EXKLUSIVT!', 'AVSLÖJAT!', 'CHOCK!', 'EXTRA!', 'LIVE NU!'];
+  const audio = document.getElementById('audio');
+  const needle = document.getElementById('needle');
+  const nowTitle = document.getElementById('nowTitle');
+  const nowSub = document.getElementById('nowSub');
+  const lamp = document.getElementById('lamp');
+  const vol = document.getElementById('vol');
+  const buttons = Array.from(document.querySelectorAll('.ch-btn'));
 
-  const $ = (id) => document.getElementById(id);
-  const audio = $('player');
-  const canvas = $('vis');
-  const ctx = canvas.getContext('2d');
+  let activeKey = null;
+  let infoTimer = null;
 
-  // State
-  let channels = [];
-  let filtered = [];
-  let activeId = Number(localStorage.getItem('sramp_channel') || 164);
-  let favs = new Set(JSON.parse(localStorage.getItem('sramp_favs') || '[132,163,164]'));
-  let activeCat = 'all';
-  let eqEnabled = true;
-  let visModeIdx = Number(localStorage.getItem('sramp_vis') || 0);
-  let skin = localStorage.getItem('sramp_skin') || 'neo';
-  let isPlaying = false;
-  let playStartMs = 0;
-  let timerHandle = null;
-  let metaHandle = null;
-  let deferredPrompt = null;
-  let nowText = '';
+  audio.volume = Number(vol.value);
 
-  // Web Audio graph
-  let audioCtx = null;
-  let analyser = null;
-  let gainNode = null;
-  let panNode = null;
-  let lowNode = null;
-  let midNode = null;
-  let highNode = null;
-  let freqData = null;
-  let waveData = null;
-  let audioGraphReady = false;
-  let audioGraphFailed = false;
-  const peaks = new Float32Array(40);
-
-  // Apply saved skin
-  function setSkin(next) {
-    skin = next;
-    document.body.dataset.skin = skin;
-    localStorage.setItem('sramp_skin', skin);
-    document.querySelectorAll('[data-skin-btn]').forEach((b) => {
-      b.classList.toggle('active', b.dataset.skinBtn === skin);
-    });
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.content = skin === 'gold' ? '#120d08' : skin === 'tabloid' ? '#d9001b' : '#0b0e1a';
-    }
-    if (skin === 'tabloid') triggerTabloidPop('SKANDAL-LÄGE!');
-  }
-
-  function triggerTabloidPop(word) {
-    const fl = $('flash');
-    const st = $('sticker');
-    st.textContent = word || TABLOID_STICKERS[Math.floor(Math.random() * TABLOID_STICKERS.length)];
-    fl.classList.add('pop');
-    st.classList.add('show');
-    requestAnimationFrame(() => requestAnimationFrame(() => fl.classList.remove('pop')));
-    clearTimeout(triggerTabloidPop._t);
-    triggerTabloidPop._t = setTimeout(() => st.classList.remove('show'), 1400);
-  }
-
-  function setupAudioGraph() {
-    if (audioGraphReady || audioGraphFailed) return;
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) { audioGraphFailed = true; return; }
-      audioCtx = new AC();
-      const src = audioCtx.createMediaElementSource(audio);
-
-      lowNode = audioCtx.createBiquadFilter();
-      lowNode.type = 'lowshelf';
-      lowNode.frequency.value = 140;
-
-      midNode = audioCtx.createBiquadFilter();
-      midNode.type = 'peaking';
-      midNode.frequency.value = 1100;
-      midNode.Q.value = 1.1;
-
-      highNode = audioCtx.createBiquadFilter();
-      highNode.type = 'highshelf';
-      highNode.frequency.value = 5200;
-
-      panNode = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
-      gainNode = audioCtx.createGain();
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 256;
-      analyser.smoothingTimeConstant = 0.78;
-
-      src.connect(lowNode);
-      lowNode.connect(midNode);
-      midNode.connect(highNode);
-      if (panNode) {
-        highNode.connect(panNode);
-        panNode.connect(gainNode);
-      } else {
-        highNode.connect(gainNode);
-      }
-      gainNode.connect(analyser);
-      analyser.connect(audioCtx.destination);
-
-      freqData = new Uint8Array(analyser.frequencyBinCount);
-      waveData = new Uint8Array(analyser.fftSize);
-      audioGraphReady = true;
-      applyGainAndEq();
-    } catch (err) {
-      audioGraphFailed = true;
-      $('audioModeBadge').textContent = 'DIRECT';
+  function setActiveUI(key) {
+    buttons.forEach((b) => b.classList.toggle('active', b.dataset.ch === key));
+    if (key && CHANNELS[key]) {
+      needle.style.left = CHANNELS[key].pos;
     }
   }
 
-  function applyGainAndEq() {
-    const vol = Number($('vol').value);
-    const pan = Number($('pan').value);
-    const preDb = Number($('eqPre').value);
-    const lowDb = Number($('eqLow').value);
-    const midDb = Number($('eqMid').value);
-    const highDb = Number($('eqHigh').value);
-
-    $('volLbl').textContent = Math.round(vol * 100) + '%';
-    $('panLbl').textContent = Math.abs(pan) < 0.04 ? 'C' : (pan < 0 ? `L${Math.round(-pan * 100)}` : `R${Math.round(pan * 100)}`);
-    $('preVal').textContent = `${preDb > 0 ? '+' : ''}${preDb} dB`;
-    $('lowVal').textContent = `${lowDb > 0 ? '+' : ''}${lowDb} dB`;
-    $('midVal').textContent = `${midDb > 0 ? '+' : ''}${midDb} dB`;
-    $('highVal').textContent = `${highDb > 0 ? '+' : ''}${highDb} dB`;
-
-    if (audioGraphReady) {
-      const preMul = eqEnabled ? Math.pow(10, preDb / 20) : 1;
-      audio.volume = 1;
-      gainNode.gain.value = Math.min(2, vol * preMul);
-      if (panNode) panNode.pan.value = pan;
-      lowNode.gain.value = eqEnabled ? lowDb : 0;
-      midNode.gain.value = eqEnabled ? midDb : 0;
-      highNode.gain.value = eqEnabled ? highDb : 0;
-    } else {
-      audio.volume = vol;
-    }
+  function setLamp(text, on) {
+    lamp.textContent = text;
+    lamp.style.color = on ? '#ffcf6b' : '#e6c68f';
   }
 
-  function setMarquee(text) {
-    nowText = text;
-    const el = $('marquee');
-    if (text.length > 32) {
-      el.textContent = `${text}   •   ${text}   •   `;
-      el.classList.add('scroll');
-    } else {
-      el.textContent = text;
-      el.classList.remove('scroll');
-    }
-  }
-
-  function updateTimer() {
-    if (!isPlaying) { $('timer').textContent = '00:00'; return; }
-    const s = Math.max(0, Math.floor((Date.now() - playStartMs) / 1000));
-    const m = String(Math.floor(s / 60)).padStart(2, '0');
-    const r = String(s % 60).padStart(2, '0');
-    $('timer').textContent = `${m}:${r}`;
-  }
-
-  function setTransportUI(state) {
-    $('btnPlay').classList.toggle('active', state === 'play');
-    $('btnPause').classList.toggle('active', state === 'pause');
-    $('btnStop').classList.toggle('active', state === 'stop');
-  }
-
-  function getChannel(id) {
-    return channels.find((c) => c.id === id) || channels[0];
-  }
-
-  function streamUrlFor(ch) {
-    return ch?.liveaudio?.url || `https://www.sverigesradio.se/topsy/direkt/srapi/${ch.id}.mp3`;
-  }
-
-  function updateArt(ch) {
-    const box = $('artBox');
-    if (ch?.image) {
-      box.innerHTML = `<img src="${ch.image}" alt="${ch.name}" />`;
-    } else {
-      box.textContent = '📻';
-    }
-  }
-
-  function updateMediaSession(ch, title) {
-    if (!('mediaSession' in navigator) || !ch) return;
-    const artwork = ch.image
-      ? [{ src: ch.image, sizes: '512x512', type: 'image/png' }]
-      : [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }];
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: title || ch.name,
-      artist: ch.name,
-      album: 'Sveriges Radio • SR-AMP',
-      artwork
-    });
-  }
-
-  async function fetchNowPlaying(ch) {
+  async function updateProgramInfo(key) {
+    const ch = CHANNELS[key];
     if (!ch) return;
-    let line = ch.name;
-    let sub = ch.tagline || 'Sveriges Radio Direkt';
     try {
-      const [songRes, progRes] = await Promise.allSettled([
-        fetch(`https://api.sr.se/api/v2/playlists/rightnow?channelid=${ch.id}&format=json`).then((r) => r.json()),
-        fetch(`https://api.sr.se/api/v2/scheduledepisodes/rightnow?channelid=${ch.id}&format=json`).then((r) => r.json())
-      ]);
-      if (songRes.status === 'fulfilled') {
-        const s = songRes.value?.playlist?.song;
-        if (s?.title) {
-          line = `${ch.name} — ${s.artist ? s.artist + ' - ' : ''}${s.title}`;
-        }
-      }
-      if (progRes.status === 'fulfilled') {
-        const p = progRes.value?.channel?.currentscheduledepisode;
-        if (p?.title) {
-          sub = p.title + (p.subtitle ? ` • ${p.subtitle}` : '');
-        }
-      }
-    } catch (_) {
-      // Keep fallback info
-    }
-    if (activeId === ch.id) {
-      setMarquee(line);
-      $('subMeta').textContent = sub;
-      updateMediaSession(ch, line.replace(`${ch.name} — `, ''));
-    }
-  }
-
-  async function playChannel(id, auto = true) {
-    const ch = getChannel(id);
-    if (!ch) return;
-    activeId = ch.id;
-    localStorage.setItem('sramp_channel', String(activeId));
-    renderChannels();
-    updateArt(ch);
-    setMarquee(`${ch.name} — Ansluter...`);
-    $('subMeta').textContent = ch.tagline || 'Buffrar direktsändning...';
-    if (skin === 'tabloid') triggerTabloidPop();
-
-    clearInterval(metaHandle);
-    fetchNowPlaying(ch);
-    metaHandle = setInterval(() => fetchNowPlaying(ch), 25000);
-
-    if (!auto) return;
-    setupAudioGraph();
-    if (audioCtx && audioCtx.state === 'suspended') {
-      try { await audioCtx.resume(); } catch (_) {}
-    }
-
-    audio.src = streamUrlFor(ch);
-    try {
-      await audio.play();
-      isPlaying = true;
-      playStartMs = Date.now();
-      clearInterval(timerHandle);
-      timerHandle = setInterval(updateTimer, 500);
-      setTransportUI('play');
-      $('statusTxt').textContent = `Spelar ${ch.name}`;
-    } catch (err) {
-      isPlaying = false;
-      setTransportUI('stop');
-      $('statusTxt').textContent = 'Tryck ▶ för att starta uppspelning.';
-    }
-  }
-
-  function stepChannel(delta) {
-    const list = filtered.length ? filtered : channels;
-    if (!list.length) return;
-    const idx = Math.max(0, list.findIndex((c) => c.id === activeId));
-    const next = list[(idx + delta + list.length) % list.length];
-    playChannel(next.id, true);
-  }
-
-  function categoryOf(ch) {
-    const t = (ch.channeltype || '').toLowerCase();
-    const n = (ch.name || '').toLowerCase();
-    if (t.includes('riks') || ['p1', 'p2', 'p3'].includes(n)) return 'riks';
-    if (n.startsWith('p4')) return 'p4';
-    return 'other';
-  }
-
-  function applyFilter() {
-    const q = $('search').value.trim().toLowerCase();
-    filtered = channels.filter((c) => {
-      if (activeCat === 'fav' && !favs.has(c.id)) return false;
-      if (activeCat === 'riks' && categoryOf(c) !== 'riks') return false;
-      if (activeCat === 'p4' && categoryOf(c) !== 'p4') return false;
-      if (activeCat === 'other' && categoryOf(c) !== 'other') return false;
-      if (q && !(`${c.name} ${c.tagline || ''}`).toLowerCase().includes(q)) return false;
-      return true;
-    });
-    $('countBadge').textContent = `${filtered.length} st`;
-    renderChannels();
-  }
-
-  function renderChannels() {
-    const box = $('channelList');
-    box.innerHTML = '';
-    if (!filtered.length) {
-      box.innerHTML = '<div style="padding:14px;color:#8ea0c6;font-size:12px;text-align:center;">Inga kanaler matchade filtret.</div>';
-      return;
-    }
-    filtered.forEach((c, i) => {
-      const row = document.createElement('div');
-      row.className = 'ch' + (c.id === activeId ? ' active' : '');
-      row.setAttribute('role', 'option');
-      row.setAttribute('aria-selected', String(c.id === activeId));
-      const num = String(i + 1).padStart(2, '0');
-      const isFav = favs.has(c.id);
-      row.innerHTML = `<span class="idx">${num}</span><span class="name">${c.name}</span><button class="fav ${isFav ? 'on' : ''}" title="Favorit" aria-label="Favorit">${isFav ? '★' : '☆'}</button>`;
-      row.addEventListener('click', (e) => {
-        if (e.target.classList.contains('fav')) return;
-        playChannel(c.id, true);
-      });
-      row.querySelector('.fav').addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (favs.has(c.id)) favs.delete(c.id); else favs.add(c.id);
-        localStorage.setItem('sramp_favs', JSON.stringify([...favs]));
-        applyFilter();
-      });
-      box.appendChild(row);
-    });
-  }
-
-  async function loadChannels() {
-    try {
-      const res = await fetch('https://api.sr.se/api/v2/channels?format=json&size=100');
+      const res = await fetch(`https://api.sr.se/api/v2/scheduledepisodes/rightnow?channelid=${ch.id}&format=json`);
       const data = await res.json();
-      if (Array.isArray(data?.channels) && data.channels.length) {
-        channels = data.channels.filter((c) => c.liveaudio?.url);
-        $('statusTxt').textContent = `${channels.length} SR-kanaler laddade`;
-      } else {
-        throw new Error('empty');
+      const ep = data?.channel?.currentscheduledepisode;
+      if (activeKey === key && ep?.title) {
+        nowSub.textContent = ep.title;
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: ep.title,
+            artist: ch.name,
+            album: 'Sveriges Radio',
+            artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }]
+          });
+        }
       }
     } catch (_) {
-      channels = FALLBACK_CHANNELS;
-      $('statusTxt').textContent = 'Offline-lista (nätverk saknas just nu)';
-    }
-    applyFilter();
-    const initial = getChannel(activeId);
-    if (initial) {
-      updateArt(initial);
-      setMarquee(`${initial.name} — Redo att spela`);
-      $('subMeta').textContent = initial.tagline || 'Sveriges Radio Direkt';
+      // Behåll nuvarande text
     }
   }
 
-  // Visualizer rendering
-  function resizeCanvas() {
-    const r = canvas.parentElement.getBoundingClientRect();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.max(100, Math.floor(r.width * dpr));
-    canvas.height = Math.max(40, Math.floor(r.height * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
+  function play(key) {
+    const ch = CHANNELS[key];
+    if (!ch) return;
+    activeKey = key;
+    setActiveUI(key);
+    nowTitle.textContent = ch.name;
+    nowSub.textContent = 'Ansluter till sändning...';
+    setLamp('● ANSLUTER', false);
 
-  function updateVisLabel() {
-    $('visLabel').textContent = `${VIS_MODES[visModeIdx].toUpperCase()} • klicka för nästa`;
-  }
-
-  function sampleLevels(count, t) {
-    const out = new Float32Array(count);
-    let hasSignal = false;
-    if (analyser && freqData && isPlaying) {
-      analyser.getByteFrequencyData(freqData);
-      for (let i = 0; i < count; i++) {
-        const bin = Math.floor((i / count) * (freqData.length * 0.72));
-        const v = freqData[bin] / 255;
-        if (v > 0.01) hasSignal = true;
-        out[i] = v;
-      }
-    }
-    if (!hasSignal && isPlaying) {
-      // Gentle rhythmic fallback animation (e.g. if browser blocks CORS analyser)
-      for (let i = 0; i < count; i++) {
-        const w = Math.sin(t * 4.2 + i * 0.45) * 0.5 + 0.5;
-        const w2 = Math.sin(t * 2.1 - i * 0.22) * 0.5 + 0.5;
-        out[i] = 0.14 + (w * 0.55 + w2 * 0.31) * (1 - (i / count) * 0.35);
-      }
-    }
-    return out;
-  }
-
-  function drawVis(now) {
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    const t = now * 0.001;
-    ctx.clearRect(0, 0, w, h);
-
-    // Subtle scanline grid
-    ctx.fillStyle = skin === 'gold' ? 'rgba(255,190,85,0.035)' : 'rgba(0,229,255,0.035)';
-    for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 1);
-
-    const mode = VIS_MODES[visModeIdx];
-    const bars = 36;
-    const levels = sampleLevels(bars, t);
-
-    if (mode === 'bars' || mode === 'oven') {
-      const gap = 3;
-      const bw = Math.max(2, (w - gap * (bars + 1)) / bars);
-      for (let i = 0; i < bars; i++) {
-        const lv = Math.min(1, levels[i]);
-        if (lv > peaks[i]) peaks[i] = lv;
-        else peaks[i] = Math.max(0, peaks[i] - 0.015);
-        const bh = Math.max(2, lv * (h - 10));
-        const x = gap + i * (bw + gap);
-        const segs = 10;
-        const segH = (h - 10) / segs;
-        for (let s = 0; s < segs; s++) {
-          const sy = h - 4 - (s + 1) * segH;
-          if ((s + 1) * segH > bh) break;
-          const frac = (s + 1) / segs;
-          if (mode === 'oven') {
-            ctx.fillStyle = frac > 0.72 ? '#fff08a' : frac > 0.4 ? '#ff8c24' : '#c92a2a';
-          } else if (skin === 'gold') {
-            ctx.fillStyle = frac > 0.78 ? '#ff5a36' : frac > 0.45 ? '#ffd166' : '#ff9f1c';
-          } else if (skin === 'tabloid') {
-            ctx.fillStyle = frac > 0.72 ? '#ff1e3a' : frac > 0.4 ? '#ffe600' : '#00d2ff';
-          } else {
-            ctx.fillStyle = frac > 0.76 ? '#ff5d8f' : frac > 0.45 ? '#ffd166' : '#00e5ff';
-          }
-          ctx.fillRect(x, sy + 1, bw, Math.max(1, segH - 2));
-        }
-        // Peak dot
-        const py = h - 5 - peaks[i] * (h - 12);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(x, py, bw, 2);
-      }
-    } else if (mode === 'mirror') {
-      const gap = 2;
-      const bw = Math.max(2, (w - gap * (bars + 1)) / bars);
-      const mid = h / 2;
-      for (let i = 0; i < bars; i++) {
-        const bh = Math.max(2, levels[i] * (h * 0.44));
-        const x = gap + i * (bw + gap);
-        const grad = ctx.createLinearGradient(0, mid - bh, 0, mid + bh);
-        grad.addColorStop(0, skin === 'tabloid' ? '#ff1e3a' : '#ff5d8f');
-        grad.addColorStop(0.5, skin === 'gold' ? '#ffd166' : '#00e5ff');
-        grad.addColorStop(1, skin === 'tabloid' ? '#ffe600' : '#7b61ff');
-        ctx.fillStyle = grad;
-        ctx.fillRect(x, mid - bh, bw, bh * 2);
-      }
-    } else {
-      // Waveform
-      ctx.beginPath();
-      ctx.lineWidth = 2.4;
-      ctx.strokeStyle = skin === 'gold' ? '#ffbe55' : skin === 'tabloid' ? '#ffe600' : '#00e5ff';
-      let usedReal = false;
-      if (analyser && waveData && isPlaying) {
-        analyser.getByteTimeDomainData(waveData);
-        for (let i = 0; i < waveData.length; i++) {
-          if (Math.abs(waveData[i] - 128) > 2) { usedReal = true; break; }
-        }
-        if (usedReal) {
-          for (let i = 0; i < waveData.length; i++) {
-            const x = (i / (waveData.length - 1)) * w;
-            const y = (waveData[i] / 255) * h;
-            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-        }
-      }
-      if (!usedReal) {
-        for (let x = 0; x <= w; x += 4) {
-          const amp = isPlaying ? 18 : 2;
-          const y = h / 2 + Math.sin(x * 0.045 + t * 6) * amp * Math.sin((x / w) * Math.PI);
-          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-      }
-      ctx.stroke();
+    audio.src = ch.url;
+    audio.load();
+    const p = audio.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        setLamp('● PÅ LUFTEN', true);
+        nowSub.textContent = 'Direktsändning';
+        updateProgramInfo(key);
+      }).catch((err) => {
+        setLamp('● KLICKA IGEN', false);
+        nowSub.textContent = 'Ljudet blockerades: ' + (err?.name || 'fel');
+      });
     }
 
-    requestAnimationFrame(drawVis);
+    clearInterval(infoTimer);
+    infoTimer = setInterval(() => updateProgramInfo(key), 30000);
   }
 
-  // Events
-  $('btnPlay').addEventListener('click', () => {
-    if (audio.paused && audio.src && audio.src.includes(String(activeId))) {
-      setupAudioGraph();
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-      audio.play().then(() => {
-        isPlaying = true;
-        if (!playStartMs) playStartMs = Date.now();
-        clearInterval(timerHandle);
-        timerHandle = setInterval(updateTimer, 500);
-        setTransportUI('play');
-      }).catch(() => playChannel(activeId, true));
-    } else {
-      playChannel(activeId, true);
-    }
-  });
-  $('btnPause').addEventListener('click', () => {
-    audio.pause();
-    isPlaying = false;
-    setTransportUI('pause');
-    $('statusTxt').textContent = 'Pausad';
-  });
-  $('btnStop').addEventListener('click', () => {
+  function stop() {
+    activeKey = null;
+    clearInterval(infoTimer);
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
-    isPlaying = false;
-    clearInterval(timerHandle);
-    updateTimer();
-    setTransportUI('stop');
-    $('statusTxt').textContent = 'Stoppad';
-  });
-  $('btnPrev').addEventListener('click', () => stepChannel(-1));
-  $('btnNext').addEventListener('click', () => stepChannel(1));
-  $('btnEqToggle').addEventListener('click', () => $('eqModule').classList.toggle('hidden'));
-  $('btnEqOn').addEventListener('click', () => {
-    eqEnabled = !eqEnabled;
-    $('btnEqOn').classList.toggle('active', eqEnabled);
-    $('btnEqOn').textContent = eqEnabled ? 'ON' : 'OFF';
-    applyGainAndEq();
-  });
-
-  ['vol', 'pan', 'eqPre', 'eqLow', 'eqMid', 'eqHigh'].forEach((id) => {
-    $(id).addEventListener('input', applyGainAndEq);
-  });
-
-  document.querySelectorAll('[data-preset]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const p = EQ_PRESETS[btn.dataset.preset];
-      if (!p) return;
-      $('eqPre').value = p.pre;
-      $('eqLow').value = p.low;
-      $('eqMid').value = p.mid;
-      $('eqHigh').value = p.high;
-      document.querySelectorAll('[data-preset]').forEach((b) => b.classList.toggle('active', b === btn));
-      applyGainAndEq();
-    });
-  });
-
-  document.querySelectorAll('[data-skin-btn]').forEach((btn) => {
-    btn.addEventListener('click', () => setSkin(btn.dataset.skinBtn));
-  });
-
-  $('visWrap').addEventListener('click', () => {
-    visModeIdx = (visModeIdx + 1) % VIS_MODES.length;
-    localStorage.setItem('sramp_vis', String(visModeIdx));
-    updateVisLabel();
-  });
-
-  $('search').addEventListener('input', applyFilter);
-  document.querySelectorAll('.cat').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeCat = btn.dataset.cat;
-      document.querySelectorAll('.cat').forEach((b) => b.classList.toggle('active', b === btn));
-      applyFilter();
-    });
-  });
-
-  // Keyboard shortcuts
-  window.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT') return;
-    if (e.code === 'Space') { e.preventDefault(); isPlaying ? $('btnPause').click() : $('btnPlay').click(); }
-    else if (e.code === 'ArrowRight') stepChannel(1);
-    else if (e.code === 'ArrowLeft') stepChannel(-1);
-    else if (e.code === 'ArrowUp') { e.preventDefault(); $('vol').value = Math.min(1, Number($('vol').value) + 0.05).toFixed(2); applyGainAndEq(); }
-    else if (e.code === 'ArrowDown') { e.preventDefault(); $('vol').value = Math.max(0, Number($('vol').value) - 0.05).toFixed(2); applyGainAndEq(); }
-    else if (e.key.toLowerCase() === 'v') $('visWrap').click();
-    else if (e.key.toLowerCase() === 'm') { $('vol').value = Number($('vol').value) > 0 ? 0 : 0.85; applyGainAndEq(); }
-  });
-
-  // Media Session controls (Windows media keys & mobile lock screen)
-  if ('mediaSession' in navigator) {
-    navigator.mediaSession.setActionHandler('play', () => $('btnPlay').click());
-    navigator.mediaSession.setActionHandler('pause', () => $('btnPause').click());
-    navigator.mediaSession.setActionHandler('previoustrack', () => stepChannel(-1));
-    navigator.mediaSession.setActionHandler('nexttrack', () => stepChannel(1));
+    setActiveUI(null);
+    nowTitle.textContent = 'Välj kanal nedan';
+    nowSub.textContent = 'Stoppad';
+    setLamp('● AV', false);
   }
 
-  // Audio events
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => play(btn.dataset.ch));
+  });
+
+  document.getElementById('stopBtn').addEventListener('click', stop);
+
+  vol.addEventListener('input', () => {
+    audio.volume = Number(vol.value);
+  });
+
   audio.addEventListener('playing', () => {
-    isPlaying = true;
-    setTransportUI('play');
-    $('liveBadge').classList.remove('hidden');
+    setLamp('● PÅ LUFTEN', true);
   });
+
   audio.addEventListener('error', () => {
-    isPlaying = false;
-    setTransportUI('stop');
-    $('statusTxt').textContent = 'Kunde inte nå strömmen — försök igen eller byt kanal.';
+    setLamp('● FEL', false);
+    nowSub.textContent = 'Kunde inte spela strömmen. Försök igen.';
   });
 
-  // PWA install prompt
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    $('btnInstall').textContent = 'Installera app';
-  });
-  window.addEventListener('appinstalled', () => {
-    deferredPrompt = null;
-    $('btnInstall').classList.add('hidden');
-  });
-  $('btnInstall').addEventListener('click', async () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-    } else {
-      $('installModal').classList.remove('hidden');
-    }
-  });
-  $('closeModal').addEventListener('click', () => $('installModal').classList.add('hidden'));
-  $('installModal').addEventListener('click', (e) => {
-    if (e.target === $('installModal')) $('installModal').classList.add('hidden');
-  });
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.setActionHandler('play', () => play(activeKey || 'p1'));
+    navigator.mediaSession.setActionHandler('pause', stop);
+    navigator.mediaSession.setActionHandler('stop', stop);
+  }
 
-  // Service worker registration
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
-
-  // Init
-  setSkin(skin);
-  updateVisLabel();
-  applyGainAndEq();
-  resizeCanvas();
-  window.addEventListener('resize', resizeCanvas);
-  requestAnimationFrame(drawVis);
-  loadChannels();
 })();
 </script>
 </body>
