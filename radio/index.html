@@ -227,9 +227,10 @@
     border: none;
     color: var(--ink-muted);
     font-family: var(--font-display);
-    font-size: clamp(22px, 5.5vw, 29px);
+    font-size: clamp(26px, 6.8vw, 34px);
     letter-spacing: 0.03em;
-    padding: 6px 0 4px;
+    padding: 16px 0 12px;
+    min-height: 58px;
     cursor: pointer;
     text-align: center;
     opacity: 0.72;
@@ -271,21 +272,22 @@
     border: none;
     color: var(--ink);
     font-family: var(--font-body);
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    padding: 6px 0;
+    padding: 10px 6px 10px 0;
+    min-height: 44px;
     cursor: pointer;
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    opacity: 0.88;
+    gap: 9px;
+    opacity: 0.90;
     transition: color 0.2s ease, opacity 0.2s ease, transform 0.15s ease;
   }
   .stop-btn svg {
-    width: 13px;
-    height: 13px;
+    width: 15px;
+    height: 15px;
     fill: currentColor;
     transition: transform 0.2s ease;
   }
@@ -333,30 +335,30 @@
     flex: 1;
     min-width: 0;
     width: 100%;
-    height: 2px;
-    background: var(--hairline);
-    border-radius: 999px;
+    height: 32px;
+    background: linear-gradient(var(--hairline), var(--hairline)) center / 100% 2px no-repeat;
+    border-radius: 0;
     outline: none;
     cursor: pointer;
   }
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 12px;
-    height: 12px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     background: var(--accent);
     border: none;
-    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent);
     cursor: pointer;
   }
   input[type="range"]::-moz-range-thumb {
-    width: 12px;
-    height: 12px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     background: var(--accent);
     border: none;
-    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent);
     cursor: pointer;
   }
 
@@ -628,6 +630,36 @@
     navigator.mediaSession.setActionHandler('pause', stop);
     navigator.mediaSession.setActionHandler('stop', stop);
   }
+
+  // Horisontellt svep över fotot för att byta kanal (P1–P4)
+  const CHANNEL_ORDER = ['p1', 'p2', 'p3', 'p4'];
+  let swipeStartX = 0;
+  let swipeStartY = 0;
+  let swipeActive = false;
+
+  document.addEventListener('touchstart', (e) => {
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || e.touches.length !== 1) {
+      swipeActive = false;
+      return;
+    }
+    swipeStartX = e.touches[0].clientX;
+    swipeStartY = e.touches[0].clientY;
+    swipeActive = true;
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    if (!swipeActive || !e.changedTouches.length) return;
+    swipeActive = false;
+    const dx = e.changedTouches[0].clientX - swipeStartX;
+    const dy = e.changedTouches[0].clientY - swipeStartY;
+    if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    const cur = CHANNEL_ORDER.indexOf(activeKey || lastKey || 'p1');
+    const nextIdx = dx < 0
+      ? (cur + 1) % CHANNEL_ORDER.length
+      : (cur - 1 + CHANNEL_ORDER.length) % CHANNEL_ORDER.length;
+    play(CHANNEL_ORDER[nextIdx]);
+  }, { passive: true });
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
