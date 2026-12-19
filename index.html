@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3D-TEVE — Små 3D-spel i webbläsaren</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+    background: radial-gradient(circle at top, #2d1b4e, #0f0a1f 70%);
+    color: #fff6ea;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    text-align: center;
+  }
+  h1 {
+    font-size: clamp(34px, 6vw, 56px);
+    background: linear-gradient(90deg, #ffe66d, #ff9f1c, #ff5d8f);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 10px;
+  }
+  p.sub {
+    color: #dfd6f7;
+    font-size: 17px;
+    margin-bottom: 32px;
+    max-width: 520px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    width: min(720px, 100%);
+  }
+  a.game {
+    text-decoration: none;
+    color: inherit;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid rgba(255, 224, 102, 0.38);
+    border-radius: 22px;
+    padding: 28px 22px;
+    transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  a.game:hover {
+    transform: translateY(-5px);
+    border-color: #ffd166;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .emoji { font-size: 52px; }
+  .title { font-size: 22px; font-weight: 800; color: #ffe66d; }
+  .desc { font-size: 14px; line-height: 1.45; color: #e8e0fa; }
+  .cta {
+    margin-top: 8px;
+    background: linear-gradient(135deg, #ffe66d, #ff9f1c);
+    color: #1f1036;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 8px 20px;
+    border-radius: 999px;
+  }
+</style>
+</head>
+<body>
+  <h1>3D-TEVE</h1>
+  <p class="sub">Små fristående 3D-spel byggda med Three.js — spela direkt i webbläsaren!</p>
+  <div class="grid">
+    <a class="game" href="pizza-tycoon-3d.html">
+      <div class="emoji">🍕</div>
+      <div class="title">Pizza Tycoon 3D</div>
+      <div class="desc">Bred tomatsås, bearnaise & kebabsås, strössla ost, lägg på svenska pizzeria-toppings, grädda i öppen stenugn och få betyg 1–10 av tre kritiker.</div>
+      <div class="cta">Spela nu</div>
+    </a>
+    <a class="game" href="galaxy-wheels.html">
+      <div class="emoji">🏎️</div>
+      <div class="title">Galaxy Wheels 3D</div>
+      <div class="desc">Inspirerat av Wacky Wheels och Super Mario Galaxy. Kör kart runt en liten planet med sfärisk gravitation och samla alla 12 stjärnor!</div>
+      <div class="cta">Spela nu</div>
+    </a>
+  </div>
+</body>
+</html>

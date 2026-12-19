@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Galaxy Wheels 3D</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #070518;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #fff;
+  }
+  canvas { display: block; }
+
+  #hud {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 10;
+    gap: 12px;
+  }
+  .pill {
+    background: rgba(16, 12, 44, 0.72);
+    border: 2px solid rgba(255, 224, 102, 0.55);
+    border-radius: 16px;
+    padding: 10px 16px;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 18px;
+  }
+  .star-icon { color: #ffd93b; text-shadow: 0 0 10px #ffaa00; font-size: 22px; }
+  .boost-wrap {
+    width: 110px;
+    height: 12px;
+    background: rgba(255,255,255,0.16);
+    border-radius: 99px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.35);
+  }
+  #boostBar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #00f5d4, #ffe66d, #ff5d8f);
+    transition: width 0.06s linear;
+  }
+
+  #controls-hint {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(16, 12, 44, 0.65);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 13px;
+    color: #e6e2ff;
+    pointer-events: none;
+    z-index: 10;
+    white-space: nowrap;
+  }
+  kbd {
+    background: rgba(255,255,255,0.18);
+    border-radius: 5px;
+    padding: 2px 6px;
+    font-family: inherit;
+    font-weight: 700;
+    color: #ffd93b;
+  }
+
+  #overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, rgba(25,18,72,0.58), rgba(7,5,24,0.88));
+    z-index: 20;
+    text-align: center;
+    padding: 24px;
+  }
+  #overlay.hidden { display: none; }
+  h1 {
+    font-size: clamp(36px, 6vw, 64px);
+    background: linear-gradient(180deg, #fff59d, #ffae00 60%, #ff5d8f);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 6px 18px rgba(255, 174, 0, 0.45));
+    margin-bottom: 10px;
+  }
+  #overlay p {
+    max-width: 480px;
+    font-size: 17px;
+    line-height: 1.5;
+    color: #e8e4ff;
+    margin-bottom: 22px;
+  }
+  button {
+    pointer-events: auto;
+    cursor: pointer;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 34px;
+    font-size: 19px;
+    font-weight: 800;
+    color: #1c103b;
+    background: linear-gradient(135deg, #ffe66d, #ff9f1c);
+    box-shadow: 0 8px 24px rgba(255, 159, 28, 0.45);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  button:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 12px 28px rgba(255, 159, 28, 0.65); }
+  button:active { transform: translateY(1px) scale(0.98); }
+
+  #soundBtn {
+    pointer-events: auto;
+    cursor: pointer;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.3);
+    box-shadow: none;
+  }
+  #toast {
+    position: fixed;
+    top: 84px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.9);
+    opacity: 0;
+    background: linear-gradient(135deg, #00f5d4, #00bbf9);
+    color: #0e1033;
+    font-weight: 900;
+    padding: 8px 20px;
+    border-radius: 999px;
+    font-size: 16px;
+    pointer-events: none;
+    z-index: 15;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div class="pill">
+    <div class="stat"><span class="star-icon">★</span> <span id="starCount">0</span> / <span id="starTotal">12</span></div>
+    <div class="stat">⏱ <span id="timer">0.0</span>s</div>
+    <div class="stat">🚀 <div class="boost-wrap"><div id="boostBar"></div></div></div>
+  </div>
+  <div class="pill">
+    <div class="stat"><span id="speedVal">0</span> km/h</div>
+    <button id="soundBtn" type="button">🔊 Ljud</button>
+  </div>
+</div>
+
+<div id="toast">TURBO!</div>
+
+<div id="controls-hint">
+  <kbd>W</kbd>/<kbd>↑</kbd> Gas · <kbd>S</kbd>/<kbd>↓</kbd> Back · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Sväng · <kbd>Space</kbd> Hoppa · <kbd>R</kbd> Starta om
+</div>
+
+<div id="overlay">
+  <h1 id="overlayTitle">Galaxy Wheels 3D</h1>
+  <p id="overlayText">
+    Kör din galna kart runt en liten planet med riktig sfärisk gravitation!
+    Samla alla <strong>12 stjärnor</strong>, träffa <strong>turbo-plattorna</strong> och akta dig för de studsiga svamparna.
+  </p>
+  <button id="startBtn" type="button">Starta racet!</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(() => {
+  // ---- Enkel Web Audio-synth ----
+  let audioCtx = null;
+  let soundOn = true;
+  function ensureAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function beep(freq, endFreq, dur, type = 'triangle', gainVal = 0.14) {
+    if (!soundOn || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+    g.gain.setValueAtTime(gainVal, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  }
+  const sfxStar = () => {
+    beep(660, 880, 0.09, 'sine', 0.14);
+    setTimeout(() => beep(990, 1320, 0.18, 'triangle', 0.12), 70);
+  };
+  const sfxBoost = () => beep(220, 920, 0.28, 'sawtooth', 0.1);
+  const sfxJump = () => beep(260, 540, 0.14, 'sine', 0.12);
+  const sfxBounce = () => beep(190, 85, 0.18, 'square', 0.11);
+  const sfxWin = () => {
+    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, f * 1.03, 0.22, 'triangle', 0.15), i * 110));
+  };
+
+  // ---- Procedurally genererade roliga texturer ----
+  function makePlanetTexture() {
+    const w = 1024, h = 512;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+
+    // Rutigt gräs (Super Mario Galaxy + Wacky Wheels-känsla)
+    const sq = 32;
+    for (let y = 0; y < h; y += sq) {
+      for (let x = 0; x < w; x += sq) {
+        const even = ((x / sq) + (y / sq)) % 2 === 0;
+        const lat = Math.abs(y / h - 0.5) * 2;
+        if (lat > 0.82) {
+          ctx.fillStyle = even ? '#e8f6ff' : '#cfe9ff'; // polarkalotter
+        } else {
+          ctx.fillStyle = even ? '#4ad66d' : '#32b855';
+        }
+        ctx.fillRect(x, y, sq, sq);
+      }
+    }
+
+    // Mjuk sandig bana runt ekvatorn + korsande slingor
+    ctx.fillStyle = '#e7c88a';
+    ctx.fillRect(0, h * 0.42, w, h * 0.16);
+
+    // Röd-vita curbs längs ekvatorbanan
+    for (let x = 0; x < w; x += 32) {
+      ctx.fillStyle = (x / 32) % 2 === 0 ? '#ff4d6d' : '#ffffff';
+      ctx.fillRect(x, h * 0.405, 32, 10);
+      ctx.fillRect(x, h * 0.578, 32, 10);
+    }
+
+    // Start-/Målrutmönster
+    const sx = 128;
+    for (let r = 0; r < 6; r++) {
+      for (let col = 0; col < 2; col++) {
+        ctx.fillStyle = (r + col) % 2 === 0 ? '#161622' : '#ffffff';
+        ctx.fillRect(sx + col * 14, h * 0.42 + r * (h * 0.16 / 6), 14, h * 0.16 / 6 + 1);
+      }
+    }
+
+    // Små blommor och konfettiprickar i gräset
+    const flowerColors = ['#ffe66d', '#ff758f', '#ffffff', '#72efdd'];
+    for (let i = 0; i < 240; i++) {
+      const fx = Math.random() * w;
+      const fy = Math.random() * h;
+      if (fy > h * 0.39 && fy < h * 0.6) continue;
+      if (Math.abs(fy / h - 0.5) > 0.42) continue;
+      ctx.fillStyle = flowerColors[i % flowerColors.length];
+      ctx.beginPath();
+      ctx.arc(fx, fy, 2 + Math.random() * 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Enkel kulle-/fläcktextur för mer liv
+    for (let i = 0; i < 45; i++) {
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.beginPath();
+      ctx.ellipse(Math.random() * w, Math.random() * h, 18 + Math.random() * 22, 10 + Math.random() * 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function makeTireTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 64;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#222430';
+    ctx.fillRect(0, 0, 128, 64);
+    ctx.fillStyle = '#3c4054';
+    for (let x = 0; x < 128; x += 16) {
+      ctx.fillRect(x, 4, 8, 22);
+      ctx.fillRect((x + 8) % 128, 38, 8, 22);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  function makeKartBodyTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ff4d6d';
+    ctx.fillRect(0, 0, 256, 256);
+    // Vit racingrand
+    ctx.fillStyle = '#fff8f0';
+    ctx.fillRect(96, 0, 64, 256);
+    // Gul stjärn-badge
+    ctx.fillStyle = '#ffd93b';
+    ctx.beginPath();
+    ctx.arc(128, 128, 42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1d1438';
+    ctx.font = 'bold 48px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('7', 128, 130);
+    return new THREE.CanvasTexture(c);
+  }
+
+  function makeBoostTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#111b3a';
+    ctx.fillRect(0, 0, 128, 256);
+    const colors = ['#00f5d4', '#ffe66d', '#ff5d8f'];
+    for (let y = 0; y < 256; y += 64) {
+      ctx.strokeStyle = colors[(y / 64) % colors.length];
+      ctx.lineWidth = 18;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(16, y + 48);
+      ctx.lineTo(64, y + 14);
+      ctx.lineTo(112, y + 48);
+      ctx.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  function makeMushroomCapTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ff3b5c';
+    ctx.fillRect(0, 0, 256, 128);
+    ctx.fillStyle = '#fffdf7';
+    const spots = [
+      [32, 34, 18], [96, 60, 22], [160, 32, 16],
+      [218, 66, 20], [58, 96, 15], [138, 100, 17], [198, 26, 12]
+    ];
+    for (const [x, y, r] of spots) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return new THREE.CanvasTexture(c);
+  }
+
+  function makeGasGiantTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 256;
+    const ctx = c.getContext('2d');
+    const bands = ['#3a0ca3', '#480ca8', '#7209b7', '#b5179e', '#f72585', '#4cc9f0', '#4361ee'];
+    for (let y = 0; y < 256; y += 16) {
+      ctx.fillStyle = bands[(y / 16) % bands.length];
+      ctx.fillRect(0, y, 512, 18);
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    for (let i = 0; i < 18; i++) {
+      ctx.fillRect(0, Math.random() * 256, 512, 3 + Math.random() * 5);
+    }
+    return new THREE.CanvasTexture(c);
+  }
+
+  // ---- Scen, kamera, renderer ----
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070518);
+
+  const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 600);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.body.appendChild(renderer.domElement);
+
+  // Ljus
+  scene.add(new THREE.HemisphereLight(0xbde0fe, 0x3c096c, 0.95));
+  const sunLight = new THREE.DirectionalLight(0xfff1c1, 1.35);
+  sunLight.position.set(55, 65, 45);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(1024, 1024);
+  sunLight.shadow.camera.near = 10;
+  sunLight.shadow.camera.far = 160;
+  const d = 40;
+  sunLight.shadow.camera.left = -d;
+  sunLight.shadow.camera.right = d;
+  sunLight.shadow.camera.top = d;
+  sunLight.shadow.camera.bottom = -d;
+  scene.add(sunLight);
+
+  // Rymdstjärnor
+  const starGeo = new THREE.BufferGeometry();
+  const starCount = 1200;
+  const starPos = new Float32Array(starCount * 3);
+  const starCol = new Float32Array(starCount * 3);
+  for (let i = 0; i < starCount; i++) {
+    const r = 130 + Math.random() * 200;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    starPos[i * 3 + 1] = r * Math.cos(phi);
+    starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    const tint = Math.random();
+    starCol[i * 3] = tint < 0.3 ? 1 : 0.85;
+    starCol[i * 3 + 1] = tint < 0.6 ? 0.92 : 1;
+    starCol[i * 3 + 2] = 1;
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+  scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 1.5, vertexColors: true })));
+
+  // Gasjätte i bakgrunden (Super Mario Galaxy-stämning)
+  const gasGiant = new THREE.Mesh(
+    new THREE.SphereGeometry(24, 32, 24),
+    new THREE.MeshStandardMaterial({ map: makeGasGiantTexture(), roughness: 0.9 })
+  );
+  gasGiant.position.set(-105, 52, -135);
+  scene.add(gasGiant);
+
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(30, 44, 48),
+    new THREE.MeshBasicMaterial({ color: 0xffe066, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+  );
+  ring.rotation.x = Math.PI * 0.42;
+  ring.rotation.y = 0.25;
+  gasGiant.add(ring);
+
+  // Huvudplaneten
+  const PLANET_R = 26;
+  const planet = new THREE.Mesh(
+    new THREE.SphereGeometry(PLANET_R, 64, 48),
+    new THREE.MeshStandardMaterial({ map: makePlanetTexture(), roughness: 0.82, metalness: 0.04 })
+  );
+  planet.receiveShadow = true;
+  scene.add(planet);
+
+  // Liten atmosfärglöd
+  const atmo = new THREE.Mesh(
+    new THREE.SphereGeometry(PLANET_R + 1.4, 48, 32),
+    new THREE.MeshBasicMaterial({ color: 0x72efdd, transparent: true, opacity: 0.09, side: THREE.BackSide })
+  );
+  scene.add(atmo);
+
+  // Kringflygande måne
+  const moonPivot = new THREE.Group();
+  scene.add(moonPivot);
+  const moon = new THREE.Mesh(
+    new THREE.SphereGeometry(3.4, 24, 18),
+    new THREE.MeshStandardMaterial({ color: 0xffe8a3, roughness: 0.95 })
+  );
+  moon.position.set(48, 12, 0);
+  moonPivot.add(moon);
+
+  // Hjälpfunktion för att placera saker på planetens yta
+  function placeOnSurface(obj, dir, offset = 0) {
+    const n = dir.clone().normalize();
+    obj.position.copy(n).multiplyScalar(PLANET_R + offset);
+    obj.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
+  }
+
+  // Små stiliserade träd/granar på planeten
+  function addTrees() {
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x8d5524, roughness: 0.9 });
+    const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x2ec4b6, roughness: 0.7 });
+    const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x52b788, roughness: 0.7 });
+    const spots = [
+      [0.4, 0.7, 0.55], [-0.5, 0.75, 0.42], [0.8, 0.55, -0.25], [-0.7, 0.62, -0.35],
+      [0.1, -0.78, 0.6], [-0.6, -0.7, 0.35], [0.7, -0.65, -0.28], [-0.2, -0.82, -0.52],
+      [0.25, 0.85, -0.45], [-0.85, -0.48, -0.18], [0.05, 0.96, 0.2], [0.15, -0.95, -0.15]
+    ];
+    spots.forEach((s, i) => {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 1.8, 8), trunkMat);
+      trunk.position.y = 0.9;
+      trunk.castShadow = true;
+      g.add(trunk);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(1.5, 3.2, 8), i % 2 === 0 ? leafMat1 : leafMat2);
+      cone.position.y = 2.6;
+      cone.castShadow = true;
+      g.add(cone);
+      placeOnSurface(g, new THREE.Vector3(s[0], s[1], s[2]), 0);
+      scene.add(g);
+    });
+  }
+  addTrees();
+
+  // Studsiga svamp-hinder (Wacky Wheels-vibbar!)
+  const mushrooms = [];
+  const capTex = makeMushroomCapTexture();
+  function addMushrooms() {
+    const stemMat = new THREE.MeshStandardMaterial({ color: 0xfff3d6, roughness: 0.85 });
+    const capMat = new THREE.MeshStandardMaterial({ map: capTex, roughness: 0.4 });
+    const dirs = [
+      [0.95, 0.12, 0.28], [-0.94, 0.08, -0.32], [0.22, 0.18, 0.96],
+      [-0.35, -0.15, -0.92], [0.58, 0.42, -0.69], [-0.62, -0.44, 0.65],
+      [0.12, 0.56, -0.82], [-0.12, -0.58, 0.8]
+    ];
+    for (const d of dirs) {
+      const g = new THREE.Group();
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 1.3, 12), stemMat);
+      stem.position.y = 0.65;
+      stem.castShadow = true;
+      g.add(stem);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(1.45, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), capMat);
+      cap.position.y = 1.1;
+      cap.castShadow = true;
+      g.add(cap);
+      const n = new THREE.Vector3(d[0], d[1], d[2]).normalize();
+      placeOnSurface(g, n, -0.1);
+      scene.add(g);
+      mushrooms.push({ mesh: g, normal: n, scaleBounce: 0 });
+    }
+  }
+  addMushrooms();
+
+  // Turbo-plattor
+  const boostTex = makeBoostTexture();
+  const boostPads = [];
+  function addBoostPads() {
+    const padDirs = [
+      [1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1],
+      [0, 0.72, 0.7], [0, -0.72, -0.7]
+    ];
+    const padMat = new THREE.MeshBasicMaterial({ map: boostTex, side: THREE.DoubleSide });
+    for (const d of padDirs) {
+      const pad = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 5.2), padMat);
+      const n = new THREE.Vector3(d[0], d[1], d[2]).normalize();
+      const p = n.clone().multiplyScalar(PLANET_R + 0.08);
+      pad.position.copy(p);
+      // Rikta normal uppåt längs sfärnormalen
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+      pad.quaternion.copy(q);
+      scene.add(pad);
+      boostPads.push({ mesh: pad, normal: n });
+    }
+  }
+  addBoostPads();
+
+  // Stjärnor att samla (Super Mario Galaxy)
+  const stars = [];
+  const TOTAL_STARS = 12;
+  document.getElementById('starTotal').textContent = TOTAL_STARS;
+
+  function makeStarMesh() {
+    const shape = new THREE.Shape();
+    const spikes = 5, outerR = 1.15, innerR = 0.48;
+    for (let i = 0; i < spikes * 2; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = (i / (spikes * 2)) * Math.PI * 2 - Math.PI / 2;
+      const x = Math.cos(a) * r;
+      const y = Math.sin(a) * r;
+      if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
+    }
+    shape.closePath();
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.36, bevelEnabled: true, bevelThickness: 0.14, bevelSize: 0.12, bevelSegments: 2 });
+    geo.center();
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0xffd93b,
+      emissive: 0xff9f1c,
+      emissiveIntensity: 0.55,
+      roughness: 0.2,
+      metalness: 0.6
+    });
+    return new THREE.Mesh(geo, mat);
+  }
+
+  function spawnStars() {
+    for (const s of stars) scene.remove(s.pivot);
+    stars.length = 0;
+    const dirs = [
+      [0.7, 0.0, 0.7], [-0.7, 0.0, 0.7], [-0.7, 0.0, -0.7], [0.7, 0.0, -0.7],
+      [0.0, 0.58, 0.81], [0.81, 0.58, 0.0], [0.0, 0.58, -0.81], [-0.81, 0.58, 0.0],
+      [0.0, -0.58, 0.81], [0.81, -0.58, 0.0], [0.0, -0.58, -0.81], [-0.81, -0.58, 0.0]
+    ];
+    dirs.forEach((d, idx) => {
+      const pivot = new THREE.Group();
+      const n = new THREE.Vector3(d[0], d[1], d[2]).normalize();
+      placeOnSurface(pivot, n, 1.85);
+      const mesh = makeStarMesh();
+      pivot.add(mesh);
+      // Liten glödande ring under stjärnan
+      const halo = new THREE.Mesh(
+        new THREE.RingGeometry(0.9, 1.25, 24),
+        new THREE.MeshBasicMaterial({ color: 0xffe66d, side: THREE.DoubleSide, transparent: true, opacity: 0.5 })
+      );
+      halo.rotation.x = Math.PI / 2;
+      halo.position.y = -1.65;
+      pivot.add(halo);
+      scene.add(pivot);
+      stars.push({ pivot, mesh, normal: n, collected: false, phase: idx * 0.7 });
+    });
+  }
+  spawnStars();
+
+  // ---- KART + söt Wacky Wheels-förare ----
+  const kart = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({ map: makeKartBodyTexture(), roughness: 0.35, metalness: 0.2 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.65, 2.7), bodyMat);
+  body.position.y = 0.7;
+  body.castShadow = true;
+  kart.add(body);
+
+  // Spoiler
+  const spoilerMat = new THREE.MeshStandardMaterial({ color: 0xffe66d, roughness: 0.3 });
+  const spoiler = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.14, 0.55), spoilerMat);
+  spoiler.position.set(0, 1.38, -1.15);
+  kart.add(spoiler);
+  for (const sx of [-0.65, 0.65]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.5, 0.18), new THREE.MeshStandardMaterial({ color: 0x222430 }));
+    post.position.set(sx, 1.15, -1.15);
+    kart.add(post);
+  }
+
+  // Avgasrör
+  const pipeMat = new THREE.MeshStandardMaterial({ color: 0xadb5bd, metalness: 0.8, roughness: 0.25 });
+  for (const px of [-0.45, 0.45]) {
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.7, 10), pipeMat);
+    pipe.rotation.x = Math.PI / 2.2;
+    pipe.position.set(px, 0.75, -1.55);
+    kart.add(pipe);
+  }
+
+  // Hjul
+  const wheels = [];
+  const tireMat = new THREE.MeshStandardMaterial({ map: makeTireTexture(), roughness: 0.85 });
+  const wheelGeo = new THREE.CylinderGeometry(0.48, 0.48, 0.44, 16);
+  wheelGeo.rotateZ(Math.PI / 2);
+  const wheelOffsets = [
+    [-1.02, 0.48, 0.95], [1.02, 0.48, 0.95],
+    [-1.06, 0.48, -0.92], [1.06, 0.48, -0.92]
+  ];
+  for (const [wx, wy, wz] of wheelOffsets) {
+    const w = new THREE.Mesh(wheelGeo, tireMat);
+    w.position.set(wx, wy, wz);
+    w.castShadow = true;
+    kart.add(w);
+    wheels.push(w);
+  }
+
+  // Förare (gullig panda/katt-liknande hjälmfigur med öron!)
+  const driver = new THREE.Group();
+  driver.position.set(0, 1.25, -0.1);
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.56, 20, 16),
+    new THREE.MeshStandardMaterial({ color: 0xfff8f0, roughness: 0.5 })
+  );
+  head.position.y = 0.45;
+  head.castShadow = true;
+  driver.add(head);
+
+  const earGeo = new THREE.ConeGeometry(0.22, 0.45, 8);
+  const earMat = new THREE.MeshStandardMaterial({ color: 0x2b2d42, roughness: 0.6 });
+  for (const ex of [-0.36, 0.36]) {
+    const ear = new THREE.Mesh(earGeo, earMat);
+    ear.position.set(ex, 0.98, -0.05);
+    ear.rotation.z = ex < 0 ? 0.32 : -0.32;
+    driver.add(ear);
+  }
+
+  // Racingglasögon
+  const visor = new THREE.Mesh(
+    new THREE.BoxGeometry(0.84, 0.28, 0.34),
+    new THREE.MeshStandardMaterial({ color: 0x00f5d4, metalness: 0.6, roughness: 0.15, emissive: 0x0077b6, emissiveIntensity: 0.4 })
+  );
+  visor.position.set(0, 0.52, 0.44);
+  driver.add(visor);
+  kart.add(driver);
+
+  // Liten kompasspil ovanför karten som pekar mot närmaste stjärna
+  const arrow = new THREE.Mesh(
+    new THREE.ConeGeometry(0.32, 1.0, 4),
+    new THREE.MeshBasicMaterial({ color: 0xffe66d })
+  );
+  arrow.position.set(0, 3.1, 0);
+  kart.add(arrow);
+
+  scene.add(kart);
+
+  // Enkla turbo-gnistor
+  const sparks = [];
+  const sparkGeo = new THREE.SphereGeometry(0.2, 8, 8);
+  const sparkMat = new THREE.MeshBasicMaterial({ color: 0x00f5d4 });
+  function spawnSpark(pos) {
+    const m = new THREE.Mesh(sparkGeo, sparkMat);
+    m.position.copy(pos);
+    scene.add(m);
+    sparks.push({ mesh: m, life: 0.35 });
+  }
+
+  // ---- Speltillstånd (sfärisk rörelse med quaternion) ----
+  const state = {
+    started: false,
+    won: false,
+    time: 0,
+    collected: 0,
+    normal: new THREE.Vector3(0, 0, 1),   // Position på enhetssfären
+    forward: new THREE.Vector3(1, 0, 0),  // Tangentriktning
+    speed: 0,
+    altitude: 0,
+    vAlt: 0,
+    boostTimer: 0,
+    bounceCooldown: 0
+  };
+
+  function resetGame() {
+    state.won = false;
+    state.time = 0;
+    state.collected = 0;
+    state.normal.set(0, 0, 1);
+    state.forward.set(1, 0, 0);
+    state.speed = 0;
+    state.altitude = 0;
+    state.vAlt = 0;
+    state.boostTimer = 0;
+    state.bounceCooldown = 0;
+    spawnStars();
+    document.getElementById('starCount').textContent = '0';
+    document.getElementById('timer').textContent = '0.0';
+    document.getElementById('boostBar').style.width = '0%';
+  }
+
+  // Kontroller
+  const keys = {};
+  addEventListener('keydown', (e) => {
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+    keys[e.code] = true;
+    if (e.code === 'Space' && state.started && !state.won && state.altitude <= 0.05) {
+      ensureAudio();
+      state.vAlt = 9.5;
+      sfxJump();
+    }
+    if (e.code === 'KeyR' && state.started) {
+      resetGame();
+      document.getElementById('overlay').classList.add('hidden');
+    }
+  });
+  addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+  const toastEl = document.getElementById('toast');
+  let toastTimer = 0;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    toastTimer = 0.9;
+  }
+
+  document.getElementById('startBtn').addEventListener('click', () => {
+    ensureAudio();
+    resetGame();
+    state.started = true;
+    document.getElementById('overlay').classList.add('hidden');
+  });
+
+  document.getElementById('soundBtn').addEventListener('click', (e) => {
+    soundOn = !soundOn;
+    e.target.textContent = soundOn ? '🔊 Ljud' : '🔇 Tyst';
+  });
+
+  // ---- Temporära vektorer för snabb loop ----
+  const rightVec = new THREE.Vector3();
+  const moveAxis = new THREE.Vector3();
+  const qStep = new THREE.Quaternion();
+  const qSteer = new THREE.Quaternion();
+  const basisMat = new THREE.Matrix4();
+  const camTargetPos = new THREE.Vector3();
+  const camLookAt = new THREE.Vector3();
+
+  function updateKartTransform() {
+    // Säkerställ ortonormal bas på sfärens yta
+    state.normal.normalize();
+    state.forward.addScaledVector(state.normal, -state.forward.dot(state.normal)).normalize();
+    rightVec.crossVectors(state.normal, state.forward).normalize();
+
+    kart.position.copy(state.normal).multiplyScalar(PLANET_R + state.altitude);
+    basisMat.makeBasis(rightVec, state.normal, state.forward);
+    kart.quaternion.setFromRotationMatrix(basisMat);
+  }
+
+  // ---- Huvudloop ----
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+
+    // Animerad miljö
+    boostTex.offset.y -= dt * 1.9;
+    moonPivot.rotation.y += dt * 0.18;
+    moonPivot.rotation.z = Math.sin(t * 0.3) * 0.2;
+    gasGiant.rotation.y += dt * 0.025;
+
+    for (const s of stars) {
+      if (s.collected) continue;
+      s.mesh.rotation.y = t * 2.2 + s.phase;
+      s.mesh.position.y = Math.sin(t * 3.0 + s.phase) * 0.28;
+    }
+
+    for (const m of mushrooms) {
+      if (m.scaleBounce > 0) {
+        m.scaleBounce = Math.max(0, m.scaleBounce - dt * 3.5);
+        const sc = 1 + Math.sin(m.scaleBounce * Math.PI) * 0.35;
+        m.mesh.scale.set(sc, 2 - sc * 0.85, sc);
+      } else {
+        m.mesh.scale.set(1, 1, 1);
+      }
+    }
+
+    // Gnistor
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const sp = sparks[i];
+      sp.life -= dt;
+      if (sp.life <= 0) {
+        scene.remove(sp.mesh);
+        sparks.splice(i, 1);
+      } else {
+        sp.mesh.scale.setScalar(sp.life * 3);
+      }
+    }
+
+    if (toastTimer > 0) {
+      toastTimer -= dt;
+      if (toastTimer <= 0) toastEl.classList.remove('show');
+    }
+
+    // Fysik & styrning
+    if (state.started && !state.won) {
+      state.time += dt;
+      const throttle = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
+      const steer = (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0) - (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0);
+
+      if (state.boostTimer > 0) {
+        state.boostTimer = Math.max(0, state.boostTimer - dt);
+        if (Math.random() < 0.7) {
+          const tail = kart.position.clone().addScaledVector(state.forward, -1.6).addScaledVector(state.normal, 0.7);
+          spawnSpark(tail);
+        }
+      }
+
+      const maxSpeed = state.boostTimer > 0 ? 32 : 19;
+      const accel = state.boostTimer > 0 ? 40 : 24;
+      if (throttle !== 0) {
+        state.speed += throttle * accel * dt;
+      } else {
+        state.speed *= Math.pow(0.28, dt);
+      }
+      state.speed = THREE.MathUtils.clamp(state.speed, -10, maxSpeed);
+
+      // Sväng runt planetnormalen
+      if (steer !== 0) {
+        const turnSign = state.speed >= -0.5 ? 1 : -1;
+        const turnRate = 2.45 * (0.45 + Math.min(Math.abs(state.speed) / 14, 1) * 0.65);
+        qSteer.setFromAxisAngle(state.normal, steer * turnRate * turnSign * dt);
+        state.forward.applyQuaternion(qSteer).normalize();
+      }
+
+      // Flytta längs storcirkel på sfären
+      const angularDist = (state.speed / PLANET_R) * dt;
+      moveAxis.crossVectors(state.normal, state.forward).normalize();
+      qStep.setFromAxisAngle(moveAxis, angularDist);
+      state.normal.applyQuaternion(qStep).normalize();
+      state.forward.applyQuaternion(qStep).normalize();
+
+      // Hopp & gravitation
+      if (state.altitude > 0 || state.vAlt > 0) {
+        state.vAlt -= 24 * dt;
+        state.altitude += state.vAlt * dt;
+        if (state.altitude < 0) {
+          state.altitude = 0;
+          state.vAlt = 0;
+        }
+      }
+
+      if (state.bounceCooldown > 0) state.bounceCooldown -= dt;
+
+      // Hjulsnurr + förar-gupp
+      for (const w of wheels) w.rotation.x += state.speed * dt * 1.4;
+      driver.position.y = 1.25 + Math.sin(t * (Math.abs(state.speed) * 0.8 + 3)) * 0.04;
+
+      // Stjärnkollision
+      for (const s of stars) {
+        if (s.collected) continue;
+        const ang = state.normal.angleTo(s.normal);
+        if (ang * PLANET_R < 2.35 && state.altitude < 3.4) {
+          s.collected = true;
+          s.pivot.visible = false;
+          state.collected++;
+          document.getElementById('starCount').textContent = state.collected;
+          sfxStar();
+          if (state.collected >= TOTAL_STARS) {
+            state.won = true;
+            sfxWin();
+            document.getElementById('overlayTitle').textContent = 'MÅLGÅNG! ⭐';
+            document.getElementById('overlayText').innerHTML = `Du samlade alla <strong>${TOTAL_STARS} stjärnor</strong> på <strong>${state.time.toFixed(1)} sekunder</strong>!`;
+            document.getElementById('startBtn').textContent = 'Spela igen';
+            document.getElementById('overlay').classList.remove('hidden');
+          } else {
+            showToast(`STJÄRNA ${state.collected}/${TOTAL_STARS}!`);
+          }
+        }
+      }
+
+      // Turbo-plattor
+      for (const pad of boostPads) {
+        if (state.normal.angleTo(pad.normal) * PLANET_R < 2.6 && state.altitude < 1.2) {
+          if (state.boostTimer < 1.0) {
+            sfxBoost();
+            showToast('TURBO! 🚀');
+          }
+          state.boostTimer = 2.0;
+          state.speed = Math.max(state.speed, 28);
+        }
+      }
+
+      // Svamp-studs
+      for (const m of mushrooms) {
+        if (state.bounceCooldown <= 0 && state.normal.angleTo(m.normal) * PLANET_R < 2.15 && state.altitude < 2.4) {
+          const pushDir = state.normal.clone().sub(m.normal).normalize();
+          state.forward.lerp(pushDir, 0.8).normalize();
+          state.speed = 16;
+          state.vAlt = 7.5;
+          m.scaleBounce = 1.0;
+          state.bounceCooldown = 0.45;
+          sfxBounce();
+          showToast('BOING!');
+        }
+      }
+
+      // HUD
+      document.getElementById('timer').textContent = state.time.toFixed(1);
+      document.getElementById('speedVal').textContent = Math.round(Math.abs(state.speed) * 4.2);
+      document.getElementById('boostBar').style.width = `${Math.min(100, (state.boostTimer / 2.0) * 100)}%`;
+    }
+
+    updateKartTransform();
+
+    // Peka kompasspilen mot närmaste osamla stjärnan
+    let nearest = null, bestAng = Infinity;
+    for (const s of stars) {
+      if (s.collected) continue;
+      const a = state.normal.angleTo(s.normal);
+      if (a < bestAng) { bestAng = a; nearest = s; }
+    }
+    if (nearest) {
+      arrow.visible = true;
+      const targetPos = nearest.pivot.position.clone();
+      const localTarget = kart.worldToLocal(targetPos);
+      const yaw = Math.atan2(localTarget.x, localTarget.z);
+      arrow.rotation.set(Math.PI / 2, 0, -yaw);
+    } else {
+      arrow.visible = false;
+    }
+
+    // Kamera följer karten mjukt ovanför planeten
+    if (state.started) {
+      camTargetPos.copy(kart.position)
+        .addScaledVector(state.forward, -10.5)
+        .addScaledVector(state.normal, 6.8);
+      camera.position.lerp(camTargetPos, 1 - Math.exp(-dt * 6.5));
+      camera.up.lerp(state.normal, 1 - Math.exp(-dt * 5.0)).normalize();
+      camLookAt.copy(kart.position).addScaledVector(state.forward, 4.5);
+      camera.lookAt(camLookAt);
+    } else {
+      // Snygg snurrande vy på startskärmen
+      camera.position.set(Math.sin(t * 0.25) * 48, 22, Math.cos(t * 0.25) * 48);
+      camera.up.set(0, 1, 0);
+      camera.lookAt(0, 0, 0);
+    }
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+})();
+</script>
+</body>
+</html>

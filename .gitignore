@@ -1,0 +1,9 @@
+# Ignore large downloaded videos and frame extractions
+*.mp4
+*.webm
+*.mkv
+*.part
+*.ytdl
+*.png
+enhancements/
+frames-28m30/

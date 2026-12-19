@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pizza Tycoon 3D</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #1d120c;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #fff6ea;
+  }
+  canvas { display: block; cursor: crosshair; }
+
+  #topBar {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .card {
+    background: rgba(34, 18, 12, 0.84);
+    border: 2px solid rgba(255, 198, 102, 0.45);
+    border-radius: 16px;
+    padding: 10px 14px;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    pointer-events: auto;
+  }
+  #orderCard h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: #ffc857;
+    margin-bottom: 4px;
+  }
+  #orderText {
+    font-size: 14px;
+    line-height: 1.4;
+    color: #fff3e2;
+    max-width: 340px;
+  }
+  #orderTags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 200, 87, 0.18);
+    border: 1px solid rgba(255, 200, 87, 0.45);
+    color: #ffe29a;
+  }
+
+  #statusCard {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .mini-btn {
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mini-btn:hover { background: rgba(255,255,255,0.2); }
+
+  #toolbar {
+    position: fixed;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: rgba(34, 18, 12, 0.9);
+    border: 2px solid rgba(255, 198, 102, 0.45);
+    border-radius: 18px;
+    padding: 8px 10px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    z-index: 12;
+    max-width: calc(100vw - 20px);
+  }
+  #catTabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tabs-left {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .cat-tab {
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.06);
+    color: #ffe8c8;
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .cat-tab.active {
+    background: #ffc857;
+    color: #24120a;
+    border-color: #ffc857;
+  }
+  #toolRow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .tool-btn {
+    border: 2px solid transparent;
+    background: rgba(255, 240, 220, 0.08);
+    color: #fff5e6;
+    border-radius: 12px;
+    padding: 6px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 68px;
+    white-space: nowrap;
+    transition: transform 0.1s, border-color 0.12s, background 0.12s;
+  }
+  .tool-btn.hidden { display: none; }
+  .tool-btn .ico { font-size: 18px; }
+  .tool-btn:hover { background: rgba(255, 240, 220, 0.18); transform: translateY(-1px); }
+  .tool-btn.active {
+    border-color: #ffc857;
+    background: rgba(255, 200, 87, 0.24);
+    color: #ffe7a3;
+  }
+
+  #bakeBtn {
+    border: none;
+    border-radius: 13px;
+    padding: 12px 18px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    background: linear-gradient(135deg, #ff7b00, #e63946);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(230, 57, 70, 0.45);
+    white-space: nowrap;
+    transition: transform 0.12s, filter 0.12s;
+  }
+  #bakeBtn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+  #bakeBtn.pullout {
+    background: linear-gradient(135deg, #06d6a0, #118ab2);
+    box-shadow: 0 6px 18px rgba(6, 214, 160, 0.4);
+  }
+
+  #ovenHud {
+    position: fixed;
+    bottom: 94px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(440px, calc(100vw - 32px));
+    background: rgba(28, 12, 8, 0.9);
+    border: 2px solid #ff9f1c;
+    border-radius: 16px;
+    padding: 12px 16px;
+    display: none;
+    z-index: 14;
+    text-align: center;
+  }
+  #ovenHud.show { display: block; }
+  #ovenHud .label { font-size: 14px; font-weight: 800; color: #ffd166; margin-bottom: 8px; }
+  #bakeProgressFill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #ffe5b4, #ffb703, #e85d04);
+    transition: width 0.08s linear;
+  }
+  #bakeMeterWrap {
+    position: relative;
+    height: 18px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.14);
+    border: 2px solid rgba(255,255,255,0.35);
+    overflow: hidden;
+  }
+
+  #meterStrip {
+    position: fixed;
+    left: 12px;
+    top: 128px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .mini-meter {
+    background: rgba(34, 18, 12, 0.78);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 10px;
+    padding: 5px 10px;
+    width: 148px;
+    font-size: 11px;
+  }
+  .mini-meter .row { display: flex; justify-content: space-between; margin-bottom: 3px; font-weight: 700; }
+  .bar-bg { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.14); overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; border-radius: 99px; transition: width 0.1s; }
+
+  #hint {
+    position: fixed;
+    right: 12px;
+    top: 72px;
+    background: rgba(34, 18, 12, 0.72);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: #ffe8c8;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  #resultModal {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(16, 8, 4, 0.62);
+    z-index: 30;
+    padding: 20px;
+  }
+  #resultModal.show { display: flex; }
+  #resultBox {
+    width: min(620px, 100%);
+    background: linear-gradient(180deg, #331b11, #1e0f09);
+    border: 3px solid #ffc857;
+    border-radius: 24px;
+    padding: 22px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+  }
+  #resultBox h1 { font-size: 26px; color: #ffd166; margin-bottom: 10px; }
+  #criticsRow {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 10px 0 14px;
+  }
+  .critic-card {
+    background: rgba(255, 240, 220, 0.08);
+    border: 1px solid rgba(255, 200, 87, 0.35);
+    border-radius: 16px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.35s ease, transform 0.35s cubic-bezier(.2,1.3,.4,1);
+  }
+  .critic-card.shown { opacity: 1; transform: translateY(0); }
+  .score-paddle {
+    width: 62px;
+    height: 62px;
+    border-radius: 14px;
+    background: linear-gradient(160deg, #fffdf7, #ffe5a3);
+    color: #24120a;
+    font-size: 32px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid #ff9f1c;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+    position: relative;
+    margin-bottom: 6px;
+    transform: scale(0.5) rotate(-14deg);
+    transition: transform 0.4s cubic-bezier(.2,1.5,.4,1);
+  }
+  .score-paddle::after {
+    content: '';
+    position: absolute;
+    bottom: -12px;
+    width: 8px;
+    height: 12px;
+    background: #a36a3e;
+    border-radius: 0 0 4px 4px;
+  }
+  .critic-card.shown .score-paddle { transform: scale(1) rotate(0deg); }
+  .critic-avatar { font-size: 34px; line-height: 1; margin-top: 4px; }
+  .critic-name { font-size: 13px; font-weight: 800; color: #ffd166; }
+  .critic-note { font-size: 11px; color: #ffe8c8; line-height: 1.3; min-height: 28px; }
+  #resultScore { font-size: 24px; font-weight: 900; color: #06d6a0; margin-bottom: 4px; }
+  #resultQuote { font-style: italic; color: #ffe8c8; margin-bottom: 12px; font-size: 14px; line-height: 1.35; }
+  #breakdown {
+    text-align: left;
+    background: rgba(0,0,0,0.28);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: grid;
+    gap: 5px;
+  }
+  #breakdown .b-row { display: flex; justify-content: space-between; }
+  .play-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 12px 28px;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    background: linear-gradient(135deg, #ffd166, #ff7b00);
+    color: #261209;
+    box-shadow: 0 8px 20px rgba(255, 123, 0, 0.4);
+  }
+  .play-btn:hover { transform: scale(1.04); }
+</style>
+</head>
+<body>
+
+<div id="topBar">
+  <div class="card" id="orderCard">
+    <h2>📜 Kundens beställning</h2>
+    <div id="orderText"></div>
+    <div id="orderTags"></div>
+  </div>
+  <div class="card" id="statusCard">
+    <span id="phaseLabel">Förberedelse</span>
+    <button class="mini-btn" id="clearBtn" type="button">🔄 Ny deg</button>
+    <button class="mini-btn" id="soundBtn" type="button">🔊 Ljud</button>
+  </div>
+</div>
+
+<div id="hint">Vänsterklick/dra: lägg på · Högerdra: vrid vy</div>
+
+<div id="meterStrip">
+  <div class="mini-meter">
+    <div class="row"><span>🍅 Tomatsås</span><span id="saucePct">0%</span></div>
+    <div class="bar-bg"><div class="bar-fill" id="sauceBar" style="background:#e63946"></div></div>
+  </div>
+  <div class="mini-meter">
+    <div class="row"><span>🧀 Ost</span><span id="cheesePct">0 st</span></div>
+    <div class="bar-bg"><div class="bar-fill" id="cheeseBar" style="background:#ffd166"></div></div>
+  </div>
+  <div class="mini-meter">
+    <div class="row"><span>🍕 Toppings</span><span id="topPct">0 st</span></div>
+    <div class="bar-bg"><div class="bar-fill" id="topBarFill" style="background:#06d6a0"></div></div>
+  </div>
+</div>
+
+<div id="ovenHud">
+  <div class="label" id="ovenLabel">🔥 Gräddar långsamt i vedugnen... 0%</div>
+  <div id="bakeMeterWrap">
+    <div id="bakeProgressFill"></div>
+  </div>
+</div>
+
+<div id="toolbar">
+  <div id="catTabs">
+    <div class="tabs-left">
+      <button class="cat-tab active" data-cat="saser" type="button">🥫 Såser</button>
+      <button class="cat-tab" data-cat="ost" type="button">🧀 Ost</button>
+      <button class="cat-tab" data-cat="kott" type="button">🥩 Kött & Hav</button>
+      <button class="cat-tab" data-cat="gront" type="button">🍅 Grönt & Frukt</button>
+      <button class="cat-tab" data-cat="krydda" type="button">✨ Krydda & Extra</button>
+    </div>
+    <button id="bakeBtn" type="button">🔥 Grädda!</button>
+  </div>
+  <div id="toolRow">
+    <!-- Såser -->
+    <button class="tool-btn active" data-cat="saser" data-tool="sauce" type="button"><span class="ico">🥫</span>Tomatsås</button>
+    <button class="tool-btn" data-cat="saser" data-tool="bea" type="button"><span class="ico">🧈</span>Bearnaise</button>
+    <button class="tool-btn" data-cat="saser" data-tool="kebabsas" type="button"><span class="ico">🥛</span>Kebabsås</button>
+
+    <!-- Ost -->
+    <button class="tool-btn hidden" data-cat="ost" data-tool="mozzarella" type="button"><span class="ico">⚪</span>Mozzarella</button>
+    <button class="tool-btn hidden" data-cat="ost" data-tool="cheddar" type="button"><span class="ico">🟡</span>Cheddar</button>
+    <button class="tool-btn hidden" data-cat="ost" data-tool="gorgonzola" type="button"><span class="ico">🔵</span>Ädelost</button>
+    <button class="tool-btn hidden" data-cat="ost" data-tool="feta" type="button"><span class="ico">⬜</span>Fetaost</button>
+
+    <!-- Kött & Hav -->
+    <button class="tool-btn hidden" data-cat="kott" data-tool="ham" type="button"><span class="ico">🥓</span>Skinka</button>
+    <button class="tool-btn hidden" data-cat="kott" data-tool="kebab" type="button"><span class="ico">🥙</span>Kebab</button>
+    <button class="tool-btn hidden" data-cat="kott" data-tool="pepperoni" type="button"><span class="ico">🍕</span>Pepperoni</button>
+    <button class="tool-btn hidden" data-cat="kott" data-tool="beef" type="button"><span class="ico">🥩</span>Oxfilé</button>
+    <button class="tool-btn hidden" data-cat="kott" data-tool="bacon" type="button"><span class="ico">🍖</span>Bacon</button>
+    <button class="tool-btn hidden" data-cat="kott" data-tool="shrimp" type="button"><span class="ico">🦐</span>Räkor</button>
+    <button class="tool-btn hidden" data-cat="kott" data-tool="tuna" type="button"><span class="ico">🐟</span>Tonfisk</button>
+
+    <!-- Grönt & Frukt -->
+    <button class="tool-btn hidden" data-cat="gront" data-tool="tomato" type="button"><span class="ico">🍅</span>Tomat</button>
+    <button class="tool-btn hidden" data-cat="gront" data-tool="mushroom" type="button"><span class="ico">🍄</span>Svamp</button>
+    <button class="tool-btn hidden" data-cat="gront" data-tool="olive" type="button"><span class="ico">🫒</span>Oliv</button>
+    <button class="tool-btn hidden" data-cat="gront" data-tool="redonion" type="button"><span class="ico">🧅</span>Rödlök</button>
+    <button class="tool-btn hidden" data-cat="gront" data-tool="pepper" type="button"><span class="ico">🫑</span>Paprika</button>
+    <button class="tool-btn hidden" data-cat="gront" data-tool="feferoni" type="button"><span class="ico">🌶️</span>Feferoni</button>
+    <button class="tool-btn hidden" data-cat="gront" data-tool="artichoke" type="button"><span class="ico">🥬</span>Kronärtskocka</button>
+    <button class="tool-btn hidden" data-cat="gront" data-tool="pineapple" type="button"><span class="ico">🍍</span>Ananas</button>
+    <button class="tool-btn hidden" data-cat="gront" data-tool="banana" type="button"><span class="ico">🍌</span>Banan</button>
+    <button class="tool-btn hidden" data-cat="gront" data-tool="basil" type="button"><span class="ico">🌿</span>Basilika</button>
+
+    <!-- Krydda & Extra -->
+    <button class="tool-btn hidden" data-cat="krydda" data-tool="curry" type="button"><span class="ico">🟨</span>Curry</button>
+    <button class="tool-btn hidden" data-cat="krydda" data-tool="peanuts" type="button"><span class="ico">🥜</span>Jordnötter</button>
+  </div>
+</div>
+
+<div id="resultModal">
+  <div id="resultBox">
+    <h1>👨‍🍳 Kritikernas betyg (1–10)</h1>
+    <div id="criticsRow"></div>
+    <div id="resultScore">Snitt: 8.7 / 10</div>
+    <div id="resultQuote">"Mamma mia, perfetto!"</div>
+    <div id="breakdown"></div>
+    <button class="play-btn" id="nextOrderBtn" type="button">Nästa beställning!</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(() => {
+  // ---- Web Audio: varierad italiensk pizzeria-musik + ugnsspråk ----
+  let audioCtx = null;
+  let soundOn = true;
+  let musicTimer = null;
+  let musicStep = 0;
+  let sizzleNode = null;
+  let sizzleGain = null;
+
+  // Tre olika fraser (A, B, C) så musiken inte blir monoton
+  const SECTIONS = [
+    [
+      392.00, 493.88, 587.33, 523.25, 493.88, 440.00, 392.00, 329.63,
+      349.23, 440.00, 523.25, 493.88, 440.00, 392.00, 329.63, 293.66
+    ],
+    [
+      523.25, 587.33, 659.25, 587.33, 523.25, 493.88, 440.00, 392.00,
+      440.00, 523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 493.88
+    ],
+    [
+      659.25, 587.33, 523.25, 440.00, 493.88, 523.25, 587.33, 493.88,
+      392.00, 440.00, 493.88, 523.25, 587.33, 523.25, 440.00, 392.00
+    ]
+  ];
+  const CHORD_ROOTS = [
+    [196.00, 246.94, 293.66], // G
+    [174.61, 220.00, 261.63], // F
+    [130.81, 164.81, 196.00], // C
+    [146.83, 185.00, 220.00]  // D
+  ];
+
+  function playMandolin(freq, vol = 0.025, dur = 0.24) {
+    if (!soundOn || !audioCtx) return;
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+
+  function playAccordionChord(freqs, vol = 0.008) {
+    if (!soundOn || !audioCtx) return;
+    const t = audioCtx.currentTime;
+    freqs.forEach(f => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.14);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.92);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + 0.95);
+    });
+  }
+
+  function playShaker() {
+    if (!soundOn || !audioCtx) return;
+    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.04, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = 5000;
+    const g = audioCtx.createGain();
+    g.gain.value = 0.014;
+    src.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
+    src.start();
+  }
+
+  function initSizzle() {
+    if (sizzleNode || !audioCtx) return;
+    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1800;
+    filter.Q.value = 0.7;
+    sizzleGain = audioCtx.createGain();
+    sizzleGain.gain.value = 0;
+    src.connect(filter); filter.connect(sizzleGain); sizzleGain.connect(audioCtx.destination);
+    src.start();
+    sizzleNode = src;
+  }
+
+  function startMusic() {
+    if (musicTimer || !audioCtx) return;
+    initSizzle();
+    musicTimer = setInterval(() => {
+      if (!soundOn || !audioCtx || audioCtx.state !== 'running') return;
+      const sectionIdx = Math.floor(musicStep / 16) % SECTIONS.length;
+      const localIdx = musicStep % 16;
+      const phrase = SECTIONS[sectionIdx];
+      const note = phrase[localIdx];
+      const swing = localIdx % 2 === 0 ? 1.0 : 0.75;
+      playMandolin(note, 0.022 * swing, 0.24);
+      if (sectionIdx === 1 && localIdx % 2 === 0) playMandolin(note * 0.75, 0.012, 0.2);
+      if (localIdx % 2 === 1) playShaker();
+      if (localIdx % 4 === 0) {
+        const chord = CHORD_ROOTS[(sectionIdx + Math.floor(localIdx / 4)) % CHORD_ROOTS.length];
+        playAccordionChord(chord, 0.01);
+        tone(chord[0] * 0.5, chord[0] * 0.5, 0.36, 'sine', 0.032);
+      }
+      musicStep++;
+    }, 260);
+  }
+
+  function ensureAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    startMusic();
+  }
+  function tone(f1, f2, dur, type = 'sine', vol = 0.08) {
+    if (!soundOn || !audioCtx) return;
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f1, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur);
+  }
+  const sfxSauce = () => tone(150 + Math.random() * 60, 95, 0.07, 'triangle', 0.045);
+  const sfxSprinkle = () => tone(1100 + Math.random() * 700, 580, 0.035, 'sine', 0.022);
+  const sfxPlace = (type) => {
+    if (['ham', 'kebab', 'beef', 'bacon', 'pepperoni'].includes(type)) {
+      tone(190 + Math.random() * 40, 105, 0.09, 'triangle', 0.08);
+    } else if (['shrimp', 'tuna', 'olive'].includes(type)) {
+      tone(340 + Math.random() * 60, 210, 0.07, 'sine', 0.065);
+    } else {
+      tone(460 + Math.random() * 90, 290, 0.065, 'triangle', 0.06);
+    }
+  };
+  const sfxBell = () => {
+    tone(1180, 1170, 0.55, 'sine', 0.14);
+    tone(2360, 2340, 0.35, 'triangle', 0.06);
+  };
+  const sfxFanfare = (good) => {
+    const notes = good ? [523, 659, 784, 1046] : [330, 294, 262];
+    notes.forEach((f, i) => setTimeout(() => tone(f, f * 1.02, 0.22, 'triangle', 0.11), i * 100));
+  };
+
+  // ---- Beställningar (Svenska pizzeria-klassiker!) ----
+  const ORDERS = [
+    {
+      name: 'Kebabpizza Special',
+      text: 'Svensk favorit! Tomatsås, mozzarella, kebabkött, rödlök, feferoni och ringlad kebabsås.',
+      sauces: ['sauce', 'kebabsas'],
+      cheeses: ['mozzarella'],
+      sprinkles: [],
+      toppings: { kebab: 6, redonion: 5, feferoni: 4 }
+    },
+    {
+      name: 'Svensk Banan & Curry',
+      text: 'Tomatsås, mozzarella, skinka, banan, ananas och rejält med curry & jordnötter!',
+      sauces: ['sauce'],
+      cheeses: ['mozzarella'],
+      sprinkles: ['curry', 'peanuts'],
+      toppings: { ham: 5, banana: 6, pineapple: 5 }
+    },
+    {
+      name: 'Oxfilé & Bearnaise',
+      text: 'Lyxpizza! Tomatsås, mozzarella, cheddar, oxfilé, champinjoner, tomat och bearnaisesås.',
+      sauces: ['sauce', 'bea'],
+      cheeses: ['mozzarella', 'cheddar'],
+      sprinkles: [],
+      toppings: { beef: 6, mushroom: 4, tomato: 4 }
+    },
+    {
+      name: 'Hawaii',
+      text: 'En tidlös klassiker: tomatsås, mozzarella, skinka och saftig ananas.',
+      sauces: ['sauce'],
+      cheeses: ['mozzarella'],
+      sprinkles: [],
+      toppings: { ham: 6, pineapple: 6 }
+    },
+    {
+      name: 'Quattro Stagioni',
+      text: 'Tomatsås, mozzarella, skinka, räkor, svamp, kronärtskocka och oliver.',
+      sauces: ['sauce'],
+      cheeses: ['mozzarella'],
+      sprinkles: [],
+      toppings: { ham: 3, shrimp: 4, mushroom: 3, artichoke: 3, olive: 4 }
+    },
+    {
+      name: 'Tre Ost-drömmen',
+      text: 'Ostälskarens favorit: mozzarella, cheddar, ädelost, fetaost, tomat och basilika.',
+      sauces: ['sauce'],
+      cheeses: ['mozzarella', 'cheddar', 'gorgonzola', 'feta'],
+      sprinkles: [],
+      toppings: { tomato: 5, basil: 4 }
+    }
+  ];
+  let currentOrderIdx = 0;
+  let currentOrder = ORDERS[0];
+
+  const LABELS = {
+    sauce: 'Tomatsås', bea: 'Bearnaise', kebabsas: 'Kebabsås',
+    mozzarella: 'Mozzarella', cheddar: 'Cheddar', gorgonzola: 'Ädelost', feta: 'Fetaost',
+    curry: 'Curry', peanuts: 'Jordnötter',
+    ham: 'Skinka', kebab: 'Kebab', pepperoni: 'Pepperoni', beef: 'Oxfilé',
+    bacon: 'Bacon', shrimp: 'Räkor', tuna: 'Tonfisk',
+    tomato: 'Tomat', mushroom: 'Svamp', olive: 'Oliv', redonion: 'Rödlök',
+    pepper: 'Paprika', feferoni: 'Feferoni', artichoke: 'Kronärtskocka',
+    pineapple: 'Ananas', banana: 'Banan', basil: 'Basilika'
+  };
+
+  function renderOrder() {
+    currentOrder = ORDERS[currentOrderIdx % ORDERS.length];
+    document.getElementById('orderText').innerHTML = `<strong>${currentOrder.name}:</strong> ${currentOrder.text}`;
+    const tags = document.getElementById('orderTags');
+    tags.innerHTML = '';
+    (currentOrder.sauces || ['sauce']).forEach(s => {
+      tags.innerHTML += `<span class="tag">${LABELS[s]}</span>`;
+    });
+    currentOrder.cheeses.forEach(c => {
+      tags.innerHTML += `<span class="tag">${LABELS[c]}</span>`;
+    });
+    (currentOrder.sprinkles || []).forEach(sp => {
+      tags.innerHTML += `<span class="tag">${LABELS[sp]}</span>`;
+    });
+    Object.entries(currentOrder.toppings).forEach(([k, v]) => {
+      tags.innerHTML += `<span class="tag">${v}× ${LABELS[k]}</span>`;
+    });
+  }
+  renderOrder();
+
+  // ---- Procedurally genererade texturer ----
+  function makeWoodTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#7c4d2b';
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 64; i++) {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(55,30,12,0.18)' : 'rgba(190,130,80,0.12)';
+      ctx.fillRect(0, i * 8, 512, 5 + Math.random() * 4);
+    }
+    for (let y = 0; y < 512; y += 128) {
+      ctx.fillStyle = 'rgba(30,14,6,0.45)';
+      ctx.fillRect(0, y, 512, 3);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 2);
+    return tex;
+  }
+
+  function makeTableclothTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    const s = 32;
+    for (let y = 0; y < 256; y += s) {
+      for (let x = 0; x < 256; x += s) {
+        const even = ((x / s) + (y / s)) % 2 === 0;
+        ctx.fillStyle = even ? '#c1121f' : '#fff8f0';
+        ctx.fillRect(x, y, s, s);
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(8, 8);
+    return tex;
+  }
+
+  function makeBrickTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#3d2c24';
+    ctx.fillRect(0, 0, 256, 256);
+    const bh = 32, bw = 64;
+    for (let row = 0; row < 8; row++) {
+      const off = (row % 2) * (bw / 2);
+      for (let col = -1; col < 5; col++) {
+        const shade = 110 + Math.floor(Math.random() * 55);
+        ctx.fillStyle = `rgb(${shade}, ${Math.floor(shade * 0.45)}, ${Math.floor(shade * 0.3)})`;
+        ctx.fillRect(col * bw + off + 3, row * bh + 3, bw - 6, bh - 6);
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 1.5);
+    return tex;
+  }
+
+  function makeTomatoSliceTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#d62828';
+    ctx.beginPath(); ctx.arc(64, 64, 62, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f25c54';
+    ctx.beginPath(); ctx.arc(64, 64, 50, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#b5171e';
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.ellipse(64 + Math.cos(a) * 24, 64 + Math.sin(a) * 24, 15, 9, a, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#ffe184';
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.ellipse(64 + Math.cos(a) * 26, 64 + Math.sin(a) * 26, 3.5, 2, a, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return new THREE.CanvasTexture(c);
+  }
+
+  function makePepperoniTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#a4161a';
+    ctx.beginPath(); ctx.arc(64, 64, 62, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ba181b';
+    ctx.beginPath(); ctx.arc(64, 64, 52, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f2cc8f';
+    for (let i = 0; i < 14; i++) {
+      ctx.beginPath();
+      ctx.arc(26 + Math.random() * 76, 26 + Math.random() * 76, 3 + Math.random() * 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return new THREE.CanvasTexture(c);
+  }
+
+  // ---- Scen, kamera, renderer ----
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x4a2f21);
+  scene.fog = new THREE.Fog(0x4a2f21, 22, 48);
+
+  const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.body.appendChild(renderer.domElement);
+
+  // Varmt trattoria-ljus
+  scene.add(new THREE.HemisphereLight(0xfff1d6, 0x5c3622, 1.05));
+  const keyLight = new THREE.DirectionalLight(0xfff3dc, 1.35);
+  keyLight.position.set(6, 12, 8);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  const sc = 10;
+  keyLight.shadow.camera.left = -sc;
+  keyLight.shadow.camera.right = sc;
+  keyLight.shadow.camera.top = sc;
+  keyLight.shadow.camera.bottom = -sc;
+  scene.add(keyLight);
+
+  // Mysigt sidoljus (kvällssol från fönster)
+  const rimLight = new THREE.DirectionalLight(0xffd6a5, 0.5);
+  rimLight.position.set(-8, 6, -2);
+  scene.add(rimLight);
+
+  const ovenLight = new THREE.PointLight(0xff7b22, 2.2, 22);
+  ovenLight.position.set(0, 2.4, -7.8);
+  scene.add(ovenLight);
+
+  // Procedurtextur för väggputs & degkant
+  function makePlasterTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#e7cfa9';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 900; i++) {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255,248,232,0.16)' : 'rgba(165,112,72,0.12)';
+      ctx.fillRect(Math.random() * 256, Math.random() * 256, 4 + Math.random() * 10, 4 + Math.random() * 8);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 2);
+    return tex;
+  }
+
+  function makeCrustTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#e9cca0';
+    ctx.fillRect(0, 0, 512, 128);
+    // Mjöl-damm
+    for (let i = 0; i < 500; i++) {
+      ctx.fillStyle = 'rgba(255,250,240,0.28)';
+      ctx.beginPath();
+      ctx.arc(Math.random() * 512, Math.random() * 128, 1 + Math.random() * 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Små bubblor / leopard spots
+    for (let i = 0; i < 65; i++) {
+      ctx.fillStyle = 'rgba(125, 68, 28, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(Math.random() * 512, Math.random() * 128, 4 + Math.random() * 8, 2 + Math.random() * 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  // Bakvägg & hyllor för varm trattoria-känsla
+  const backWall = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 18),
+    new THREE.MeshStandardMaterial({ map: makePlasterTexture(), roughness: 0.92 })
+  );
+  backWall.position.set(0, 6.2, -14.8);
+  backWall.receiveShadow = true;
+  scene.add(backWall);
+
+  // Träpanel längst ner på väggen
+  const woodTex = makeWoodTexture();
+  woodTex.colorSpace = THREE.SRGBColorSpace;
+  const wainscot = new THREE.Mesh(
+    new THREE.BoxGeometry(40, 2.8, 0.2),
+    new THREE.MeshStandardMaterial({ color: 0x5d3720, roughness: 0.85 })
+  );
+  wainscot.position.set(0, 0.9, -14.65);
+  scene.add(wainscot);
+
+  // Vägghyllor med olivoljeflaska & tomatburkar
+  const shelfMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78 });
+  for (const sx of [-8.8, 8.8]) {
+    const shelf = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.22, 1.3), shelfMat);
+    shelf.position.set(sx, 5.2, -14.1);
+    scene.add(shelf);
+    // Olivoljeflaska
+    const bottle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.28, 1.15, 12),
+      new THREE.MeshStandardMaterial({ color: 0x3b6e22, roughness: 0.25, metalness: 0.1 })
+    );
+    bottle.position.set(sx - 1.1, 5.88, -14.0);
+    scene.add(bottle);
+    // Tomatburk
+    const can = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.32, 0.82, 14),
+      new THREE.MeshStandardMaterial({ color: 0xd62828, roughness: 0.45 })
+    );
+    can.position.set(sx + 0.2, 5.72, -14.0);
+    scene.add(can);
+    // Mjölburk
+    const jar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.34, 0.34, 0.95, 14),
+      new THREE.MeshStandardMaterial({ color: 0xfff8f0, roughness: 0.55 })
+    );
+    jar.position.set(sx + 1.25, 5.78, -14.0);
+    scene.add(jar);
+  }
+
+  // Röd-vit duk & rustik köksbänk
+  const clothTex = makeTableclothTexture();
+  clothTex.colorSpace = THREE.SRGBColorSpace;
+  const cloth = new THREE.Mesh(
+    new THREE.PlaneGeometry(42, 42),
+    new THREE.MeshStandardMaterial({ map: clothTex, roughness: 0.92 })
+  );
+  cloth.rotation.x = -Math.PI / 2;
+  cloth.position.y = -0.35;
+  cloth.receiveShadow = true;
+  scene.add(cloth);
+
+  const table = new THREE.Mesh(
+    new THREE.BoxGeometry(12.2, 0.42, 9.6),
+    new THREE.MeshStandardMaterial({ map: woodTex, bumpMap: woodTex, bumpScale: 0.04, roughness: 0.78 })
+  );
+  table.position.set(0, -0.2, 0.2);
+  table.receiveShadow = true;
+  scene.add(table);
+
+  // ---- VERKLIGT IHÅLIG, BREDDAD STENUGN (pizzan syns tydligt medan den gräddas!) ----
+  const ovenGroup = new THREE.Group();
+  ovenGroup.position.set(0, 0, -9.2);
+  const brickTex = makeBrickTexture();
+  brickTex.colorSpace = THREE.SRGBColorSpace;
+  const brickMat = new THREE.MeshStandardMaterial({
+    map: brickTex,
+    bumpMap: brickTex,
+    bumpScale: 0.06,
+    roughness: 0.92
+  });
+
+  // Stengolv (ugnshärden) där pizzan vilar synligt ovanpå!
+  const hearth = new THREE.Mesh(
+    new THREE.BoxGeometry(10.6, 0.36, 7.6),
+    new THREE.MeshStandardMaterial({ color: 0x9c8267, roughness: 0.92 })
+  );
+  hearth.position.set(0, -0.2, 0.6);
+  hearth.receiveShadow = true;
+  ovenGroup.add(hearth);
+
+  // Vänster & höger sidoväggar (brett mellanrum så hela pizzan får plats)
+  for (const wx of [-4.6, 4.6]) {
+    const sideWall = new THREE.Mesh(new THREE.BoxGeometry(1.4, 4.0, 6.8), brickMat);
+    sideWall.position.set(wx, 1.9, 0.2);
+    sideWall.castShadow = true;
+    sideWall.receiveShadow = true;
+    ovenGroup.add(sideWall);
+  }
+
+  // Bakvägg långt bak i ugnen
+  const ovenBack = new THREE.Mesh(new THREE.BoxGeometry(10.6, 4.2, 1.2), brickMat);
+  ovenBack.position.set(0, 2.0, -2.6);
+  ovenBack.receiveShadow = true;
+  ovenGroup.add(ovenBack);
+
+  // Takplatta + rundad tegelkupol OVANFÖR öppningen (täcker inte pizzan!)
+  const ovenRoof = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.65, 6.8), brickMat);
+  ovenRoof.position.set(0, 4.05, 0.2);
+  ovenGroup.add(ovenRoof);
+
+  const ovenDome = new THREE.Mesh(
+    new THREE.SphereGeometry(4.6, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.42),
+    brickMat
+  );
+  ovenDome.position.set(0, 4.15, -0.2);
+  ovenGroup.add(ovenDome);
+
+  // Skorsten ovanpå kupolen
+  const chimney = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.92, 3.2, 12), brickMat);
+  chimney.position.set(0, 6.8, -0.6);
+  ovenGroup.add(chimney);
+
+  // Bred valvbåge i framkant (hög & öppen!)
+  const archTrim = new THREE.Mesh(
+    new THREE.TorusGeometry(4.1, 0.36, 12, 32, Math.PI),
+    new THREE.MeshStandardMaterial({ color: 0x6f432b, roughness: 0.95 })
+  );
+  archTrim.position.set(0, 3.85, 3.4);
+  archTrim.scale.set(1.0, 0.32, 1.0);
+  ovenGroup.add(archTrim);
+
+  // Glödande värmesken mot bakväggen
+  const ovenGlow = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.6, 3.2),
+    new THREE.MeshBasicMaterial({ color: 0xff6b1a, transparent: true, opacity: 0.42 })
+  );
+  ovenGlow.position.set(0, 1.65, -1.92);
+  ovenGroup.add(ovenGlow);
+
+  // Glödande vedträ + kol längst bak bakom pizzan
+  const emberMat = new THREE.MeshBasicMaterial({ color: 0xff8800 });
+  for (let i = 0; i < 10; i++) {
+    const e = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28 + Math.random() * 0.16), emberMat);
+    e.position.set(-3.1 + i * 0.68, 0.22, -1.6 + Math.random() * 0.5);
+    ovenGroup.add(e);
+  }
+
+  // Levande 3D-lågor längst bak i den öppna ugnen
+  const flames = [];
+  for (let i = 0; i < 9; i++) {
+    const outer = new THREE.Mesh(
+      new THREE.ConeGeometry(0.32 + (i % 2) * 0.1, 1.45 + Math.random() * 0.55, 7),
+      new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff6b1a : 0xffbe0b, transparent: true, opacity: 0.9 })
+    );
+    const fx = -2.8 + i * 0.7;
+    const fz = -1.55 + (i % 2) * 0.25;
+    outer.position.set(fx, 0.95, fz);
+    ovenGroup.add(outer);
+    flames.push({ mesh: outer, baseX: fx, phase: i * 1.1 });
+  }
+  scene.add(ovenGroup);
+
+  // ---- Pizzan + live sauce canvas ----
+  const PIZZA_R = 3.2;
+  const pizzaGroup = new THREE.Group();
+  scene.add(pizzaGroup);
+
+  // Träspade under pizzan
+  const peelMat = new THREE.MeshStandardMaterial({ map: woodTex, color: 0xd9b082, roughness: 0.68 });
+  const peelBoard = new THREE.Mesh(new THREE.CylinderGeometry(3.65, 3.65, 0.14, 48), peelMat);
+  peelBoard.position.y = 0.08;
+  peelBoard.receiveShadow = true;
+  peelBoard.castShadow = true;
+  pizzaGroup.add(peelBoard);
+
+  const peelHandle = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.12, 3.6), peelMat);
+  peelHandle.position.set(0, 0.08, 4.9);
+  peelHandle.castShadow = true;
+  pizzaGroup.add(peelHandle);
+
+  // Dynamisk textur för deg + tomatsås
+  const sauceCanvas = document.createElement('canvas');
+  sauceCanvas.width = 512;
+  sauceCanvas.height = 512;
+  const sauceCtx = sauceCanvas.getContext('2d');
+  const sauceTex = new THREE.CanvasTexture(sauceCanvas);
+  sauceTex.colorSpace = THREE.SRGBColorSpace;
+  sauceTex.anisotropy = 4;
+
+  // Grid för att mäta såstäckning och jämnhet
+  const GRID_N = 28;
+  let sauceGrid = new Uint8Array(GRID_N * GRID_N);
+
+  function drawBaseDough() {
+    sauceCtx.fillStyle = '#f1d4a7';
+    sauceCtx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 650; i++) {
+      sauceCtx.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(195,148,88,0.16)';
+      sauceCtx.beginPath();
+      sauceCtx.arc(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 4.5, 0, Math.PI * 2);
+      sauceCtx.fill();
+    }
+    sauceCtx.strokeStyle = 'rgba(176,120,56,0.22)';
+    sauceCtx.lineWidth = 4;
+    sauceCtx.beginPath();
+    sauceCtx.arc(256, 256, 208, 0, Math.PI * 2);
+    sauceCtx.stroke();
+    sauceTex.needsUpdate = true;
+  }
+
+  const doughMat = new THREE.MeshStandardMaterial({ map: sauceTex, roughness: 0.84, color: 0xffffff });
+  const doughBase = new THREE.Mesh(new THREE.CylinderGeometry(PIZZA_R - 0.12, PIZZA_R, 0.24, 56), doughMat);
+  doughBase.position.y = 0.26;
+  doughBase.receiveShadow = true;
+  doughBase.castShadow = true;
+  pizzaGroup.add(doughBase);
+
+  // Deformerad, handgjord degkant med mjöl & bubbeltextur
+  const crustTex = makeCrustTexture();
+  const crustGeo = new THREE.TorusGeometry(PIZZA_R - 0.22, 0.34, 18, 72);
+  const cPos = crustGeo.attributes.position;
+  for (let i = 0; i < cPos.count; i++) {
+    const vx = cPos.getX(i), vy = cPos.getY(i), vz = cPos.getZ(i);
+    const a = Math.atan2(vy, vx);
+    const bump = 1 + Math.sin(a * 9) * 0.035 + Math.cos(a * 17) * 0.025 + Math.sin(vz * 6) * 0.02;
+    cPos.setXYZ(i, vx * bump, vy * bump, vz * (1 + Math.sin(a * 13) * 0.08));
+  }
+  crustGeo.computeVertexNormals();
+  const crustMat = new THREE.MeshStandardMaterial({
+    map: crustTex,
+    bumpMap: crustTex,
+    bumpScale: 0.03,
+    color: 0xffffff,
+    roughness: 0.82
+  });
+  const crust = new THREE.Mesh(crustGeo, crustMat);
+  crust.rotation.x = Math.PI / 2;
+  crust.position.y = 0.36;
+  crust.castShadow = true;
+  crust.receiveShadow = true;
+  pizzaGroup.add(crust);
+
+  // Förhandsmarkering (ghost-ring) som visar var ingrediensen landar
+  const cursorRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.28, 0.36, 24),
+    new THREE.MeshBasicMaterial({ color: 0xffe66d, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+  );
+  cursorRing.rotation.x = -Math.PI / 2;
+  cursorRing.position.y = 0.56;
+  cursorRing.visible = false;
+  pizzaGroup.add(cursorRing);
+
+  // Osynlig målyta för exakt raycasting på pizzans ovansida
+  const hitPlane = new THREE.Mesh(
+    new THREE.CircleGeometry(PIZZA_R - 0.05, 48),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  hitPlane.rotation.x = -Math.PI / 2;
+  hitPlane.position.y = 0.4;
+  pizzaGroup.add(hitPlane);
+
+  const tomatoTex = makeTomatoSliceTexture();
+  const pepperoniTex = makePepperoniTexture();
+
+  // ---- Toppings & ost ----
+  const toppingsGroup = new THREE.Group();
+  pizzaGroup.add(toppingsGroup);
+
+  const fallingParticles = [];
+  const steamParticles = [];
+
+  const CHEESE_COLORS = {
+    mozzarella: 0xfff8dc,
+    cheddar: 0xffb703,
+    gorgonzola: 0xcbe4e8,
+    feta: 0xf7f7f2,
+    curry: 0xe6a100,
+    peanuts: 0xc99457
+  };
+
+  let sauceExtras = { bea: 0, kebabsas: 0 };
+  let cheeseCounts = { mozzarella: 0, cheddar: 0, gorgonzola: 0, feta: 0, curry: 0, peanuts: 0 };
+  let toppingCounts = {
+    tomato: 0, pepperoni: 0, mushroom: 0, olive: 0, basil: 0,
+    ham: 0, kebab: 0, beef: 0, bacon: 0, shrimp: 0, tuna: 0,
+    redonion: 0, pepper: 0, feferoni: 0, artichoke: 0, pineapple: 0, banana: 0
+  };
+  let toppingPositions = [];
+  let cheesePositions = [];
+
+  function paintSauceAt(localX, localZ, sauceType = 'sauce') {
+    const r = Math.hypot(localX, localZ);
+    if (r > PIZZA_R - 0.26) return;
+    const u = (localX / (PIZZA_R * 2) + 0.5) * 512;
+    const v = (localZ / (PIZZA_R * 2) + 0.5) * 512;
+
+    if (sauceType === 'sauce') {
+      const grad = sauceCtx.createRadialGradient(u, v, 4, u, v, 36);
+      grad.addColorStop(0, 'rgba(205, 28, 24, 0.82)');
+      grad.addColorStop(0.7, 'rgba(182, 22, 18, 0.55)');
+      grad.addColorStop(1, 'rgba(182, 22, 18, 0)');
+      sauceCtx.fillStyle = grad;
+      sauceCtx.beginPath();
+      sauceCtx.arc(u, v, 36, 0, Math.PI * 2);
+      sauceCtx.fill();
+
+      for (let i = 0; i < 3; i++) {
+        sauceCtx.fillStyle = 'rgba(42, 92, 34, 0.5)';
+        sauceCtx.fillRect(u + (Math.random() - 0.5) * 32, v + (Math.random() - 0.5) * 32, 3, 3);
+      }
+
+      const gx = Math.floor((localX / (PIZZA_R * 2) + 0.5) * GRID_N);
+      const gz = Math.floor((localZ / (PIZZA_R * 2) + 0.5) * GRID_N);
+      for (let dz = -1; dz <= 1; dz++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = gx + dx, nz = gz + dz;
+          if (nx >= 0 && nx < GRID_N && nz >= 0 && nz < GRID_N) {
+            sauceGrid[nz * GRID_N + nx] = 1;
+          }
+        }
+      }
+    } else if (sauceType === 'bea') {
+      // Krämig svensk bearnaise med dragonprickar (även synlig i 3D-ringling)
+      sauceCtx.fillStyle = 'rgba(246, 211, 88, 0.72)';
+      sauceCtx.beginPath();
+      sauceCtx.arc(u, v, 11, 0, Math.PI * 2);
+      sauceCtx.fill();
+      sauceCtx.fillStyle = 'rgba(65, 112, 42, 0.65)';
+      sauceCtx.fillRect(u + (Math.random() - 0.5) * 10, v + (Math.random() - 0.5) * 10, 3, 3);
+      const blob = new THREE.Mesh(
+        new THREE.SphereGeometry(0.14, 8, 6),
+        new THREE.MeshStandardMaterial({ color: 0xf6d358, roughness: 0.25 })
+      );
+      blob.scale.set(1.2, 0.35, 1.2);
+      blob.position.set(localX, 0.49, localZ);
+      toppingsGroup.add(blob);
+      sauceExtras.bea++;
+    } else if (sauceType === 'kebabsas') {
+      // Vit/krämig svensk kebabsås med örter
+      sauceCtx.fillStyle = 'rgba(255, 248, 224, 0.75)';
+      sauceCtx.beginPath();
+      sauceCtx.arc(u, v, 11, 0, Math.PI * 2);
+      sauceCtx.fill();
+      sauceCtx.fillStyle = 'rgba(180, 62, 48, 0.45)';
+      sauceCtx.fillRect(u + (Math.random() - 0.5) * 10, v + (Math.random() - 0.5) * 10, 2, 2);
+      const blob = new THREE.Mesh(
+        new THREE.SphereGeometry(0.14, 8, 6),
+        new THREE.MeshStandardMaterial({ color: 0xfff6dd, roughness: 0.22 })
+      );
+      blob.scale.set(1.2, 0.35, 1.2);
+      blob.position.set(localX, 0.49, localZ);
+      toppingsGroup.add(blob);
+      sauceExtras.kebabsas++;
+    }
+    sauceTex.needsUpdate = true;
+    sfxSauce();
+  }
+
+  function getSauceCoverage() {
+    let valid = 0, painted = 0;
+    for (let z = 0; z < GRID_N; z++) {
+      for (let x = 0; x < GRID_N; x++) {
+        const lx = ((x + 0.5) / GRID_N - 0.5) * (PIZZA_R * 2);
+        const lz = ((z + 0.5) / GRID_N - 0.5) * (PIZZA_R * 2);
+        if (Math.hypot(lx, lz) <= PIZZA_R - 0.45) {
+          valid++;
+          if (sauceGrid[z * GRID_N + x]) painted++;
+        }
+      }
+    }
+    return valid ? Math.min(1, painted / valid) : 0;
+  }
+
+  const shredGeo = new THREE.BoxGeometry(0.11, 0.055, 0.34);
+  const cubeGeo = new THREE.BoxGeometry(0.18, 0.16, 0.18);
+  const spiceGeo = new THREE.SphereGeometry(0.055, 6, 6);
+  const peanutGeo = new THREE.SphereGeometry(0.1, 8, 6);
+  const cheeseMeshes = [];
+  const bubbleMeshes = [];
+
+  function sprinkleCheese(type, localX, localZ) {
+    const color = CHEESE_COLORS[type];
+    const mat = new THREE.MeshStandardMaterial({ color, roughness: type === 'curry' ? 0.95 : 0.45, metalness: 0.05 });
+    const count = type === 'curry' ? 8 : type === 'feta' ? 3 : 4;
+    const geo = type === 'feta' ? cubeGeo : type === 'curry' ? spiceGeo : type === 'peanuts' ? peanutGeo : shredGeo;
+    for (let i = 0; i < count; i++) {
+      const ox = localX + (Math.random() - 0.5) * 0.95;
+      const oz = localZ + (Math.random() - 0.5) * 0.95;
+      if (Math.hypot(ox, oz) > PIZZA_R - 0.45) continue;
+      const shred = new THREE.Mesh(geo, mat.clone());
+      if (type === 'peanuts') shred.scale.set(1.3, 0.75, 0.85);
+      const startY = 2.6 + Math.random() * 1.4;
+      const targetY = (type === 'curry' ? 0.50 : 0.44) + Math.random() * 0.08;
+      shred.position.set(ox, startY, oz);
+      shred.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+      shred.castShadow = true;
+      toppingsGroup.add(shred);
+      if (['mozzarella', 'cheddar', 'gorgonzola', 'feta'].includes(type)) {
+        cheeseMeshes.push({
+          mesh: shred,
+          baseColor: new THREE.Color(color),
+          baseScale: shred.scale.clone()
+        });
+      }
+      fallingParticles.push({
+        mesh: shred,
+        targetY,
+        vy: -2.0 - Math.random() * 2.5,
+        rotSpeed: (Math.random() - 0.5) * 6,
+        isCheese: true,
+        baseColor: color
+      });
+      cheeseCounts[type]++;
+      cheesePositions.push([ox, oz]);
+    }
+    sfxSprinkle();
+  }
+
+  function addTopping(type, localX, localZ) {
+    if (Math.hypot(localX, localZ) > PIZZA_R - 0.55) return;
+    let obj;
+    if (type === 'tomato') {
+      obj = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.46, 0.46, 0.09, 20),
+        new THREE.MeshStandardMaterial({ map: tomatoTex, roughness: 0.35 })
+      );
+    } else if (type === 'pepperoni') {
+      obj = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42, 0.42, 0.07, 18),
+        new THREE.MeshStandardMaterial({ map: pepperoniTex, roughness: 0.4 })
+      );
+    } else if (type === 'ham') {
+      obj = new THREE.Mesh(
+        new THREE.BoxGeometry(0.68, 0.06, 0.52),
+        new THREE.MeshStandardMaterial({ color: 0xf4a6b0, roughness: 0.55 })
+      );
+    } else if (type === 'kebab') {
+      obj = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: 0x6f4329, roughness: 0.8 });
+      for (let i = 0; i < 3; i++) {
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 0.52), mat);
+        strip.position.set((i - 1) * 0.17, 0.02, (Math.random() - 0.5) * 0.12);
+        strip.rotation.y = (Math.random() - 0.5) * 0.7;
+        obj.add(strip);
+      }
+    } else if (type === 'beef') {
+      obj = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.38, 0.42, 0.12, 12),
+        new THREE.MeshStandardMaterial({ color: 0x5c2c24, roughness: 0.65 })
+      );
+      obj.scale.set(1.25, 1, 0.85);
+    } else if (type === 'bacon') {
+      obj = new THREE.Group();
+      const meat = new THREE.Mesh(
+        new THREE.BoxGeometry(0.76, 0.06, 0.22),
+        new THREE.MeshStandardMaterial({ color: 0x9b2226, roughness: 0.55 })
+      );
+      const fat = new THREE.Mesh(
+        new THREE.BoxGeometry(0.76, 0.065, 0.07),
+        new THREE.MeshStandardMaterial({ color: 0xfceade, roughness: 0.5 })
+      );
+      obj.add(meat, fat);
+    } else if (type === 'shrimp') {
+      obj = new THREE.Mesh(
+        new THREE.TorusGeometry(0.22, 0.085, 8, 14, Math.PI * 1.25),
+        new THREE.MeshStandardMaterial({ color: 0xff8fa3, roughness: 0.35 })
+      );
+      obj.rotation.x = Math.PI / 2;
+    } else if (type === 'tuna') {
+      obj = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: 0xd9a79c, roughness: 0.85 });
+      for (let i = 0; i < 4; i++) {
+        const chunk = new THREE.Mesh(new THREE.DodecahedronGeometry(0.14), mat);
+        chunk.position.set((Math.random() - 0.5) * 0.38, 0.02, (Math.random() - 0.5) * 0.38);
+        chunk.scale.set(1.2, 0.55, 0.9);
+        obj.add(chunk);
+      }
+    } else if (type === 'mushroom') {
+      obj = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: 0xe6d5c3, roughness: 0.75 });
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.28, 0.08, 12, 1, false, 0, Math.PI), mat);
+      cap.rotation.y = Math.PI / 2;
+      const stem = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 0.28), mat);
+      stem.position.set(0, 0, 0.14);
+      obj.add(cap, stem);
+    } else if (type === 'olive') {
+      obj = new THREE.Mesh(
+        new THREE.TorusGeometry(0.18, 0.075, 10, 16),
+        new THREE.MeshStandardMaterial({ color: 0x1d1e24, roughness: 0.3 })
+      );
+      obj.rotation.x = Math.PI / 2;
+    } else if (type === 'redonion') {
+      obj = new THREE.Mesh(
+        new THREE.TorusGeometry(0.32, 0.055, 8, 18),
+        new THREE.MeshStandardMaterial({ color: 0x8f2d8a, roughness: 0.45 })
+      );
+      obj.rotation.x = Math.PI / 2;
+    } else if (type === 'pepper') {
+      obj = new THREE.Mesh(
+        new THREE.TorusGeometry(0.3, 0.07, 8, 12, Math.PI * 0.9),
+        new THREE.MeshStandardMaterial({ color: 0x38b000, roughness: 0.4 })
+      );
+      obj.rotation.x = Math.PI / 2;
+    } else if (type === 'feferoni') {
+      obj = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: 0x9ef01a, roughness: 0.32 });
+      const pod = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.82, 10), mat);
+      pod.rotation.z = Math.PI / 2;
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.18, 6), new THREE.MeshStandardMaterial({ color: 0x386641 }));
+      stem.rotation.z = Math.PI / 2;
+      stem.position.x = -0.45;
+      obj.add(pod, stem);
+    } else if (type === 'artichoke') {
+      obj = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.16, 0.14, 7),
+        new THREE.MeshStandardMaterial({ color: 0xa7c957, roughness: 0.72 })
+      );
+    } else if (type === 'pineapple') {
+      obj = new THREE.Mesh(
+        new THREE.BoxGeometry(0.36, 0.14, 0.34),
+        new THREE.MeshStandardMaterial({ color: 0xffd60a, roughness: 0.35 })
+      );
+    } else if (type === 'banana') {
+      obj = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.3, 0.3, 0.11, 16),
+        new THREE.MeshStandardMaterial({ color: 0xfff3b0, roughness: 0.55 })
+      );
+    } else if (type === 'basil') {
+      const leafShape = new THREE.Shape();
+      leafShape.moveTo(0, -0.34);
+      leafShape.quadraticCurveTo(0.28, -0.1, 0.22, 0.14);
+      leafShape.quadraticCurveTo(0.08, 0.34, 0, 0.4);
+      leafShape.quadraticCurveTo(-0.08, 0.34, -0.22, 0.14);
+      leafShape.quadraticCurveTo(-0.28, -0.1, 0, -0.34);
+      const leafGeo = new THREE.ExtrudeGeometry(leafShape, { depth: 0.025, bevelEnabled: false });
+      leafGeo.rotateX(Math.PI / 2);
+      obj = new THREE.Mesh(
+        leafGeo,
+        new THREE.MeshStandardMaterial({ color: 0x2d9c3c, roughness: 0.5 })
+      );
+    }
+
+    const landY = 0.48 + Math.random() * 0.04;
+    obj.position.set(localX, landY + 1.15, localZ);
+    obj.rotation.y = Math.random() * Math.PI * 2;
+    obj.castShadow = true;
+    toppingsGroup.add(obj);
+    fallingParticles.push({
+      mesh: obj,
+      targetY: landY,
+      vy: -3.2,
+      rotSpeed: 0,
+      isCheese: false
+    });
+    toppingCounts[type]++;
+    toppingPositions.push([localX, localZ]);
+    sfxPlace(type);
+  }
+
+  function updateMeters() {
+    const scPct = Math.round(getSauceCoverage() * 100);
+    document.getElementById('saucePct').textContent = `${scPct}%`;
+    document.getElementById('sauceBar').style.width = `${scPct}%`;
+
+    const totalCheese = cheeseCounts.mozzarella + cheeseCounts.cheddar + cheeseCounts.gorgonzola + cheeseCounts.feta;
+    document.getElementById('cheesePct').textContent = `${totalCheese} st`;
+    document.getElementById('cheeseBar').style.width = `${Math.min(100, (totalCheese / 90) * 100)}%`;
+
+    const totalTop = Object.values(toppingCounts).reduce((a, b) => a + b, 0);
+    document.getElementById('topPct').textContent = `${totalTop} st`;
+    document.getElementById('topBarFill').style.width = `${Math.min(100, (totalTop / 18) * 100)}%`;
+  }
+
+  function resetPizza() {
+    while (toppingsGroup.children.length) toppingsGroup.remove(toppingsGroup.children[0]);
+    fallingParticles.length = 0;
+    cheeseMeshes.length = 0;
+    bubbleMeshes.length = 0;
+    sauceGrid.fill(0);
+    sauceExtras = { bea: 0, kebabsas: 0 };
+    cheeseCounts = { mozzarella: 0, cheddar: 0, gorgonzola: 0, feta: 0, curry: 0, peanuts: 0 };
+    toppingCounts = {
+      tomato: 0, pepperoni: 0, mushroom: 0, olive: 0, basil: 0,
+      ham: 0, kebab: 0, beef: 0, bacon: 0, shrimp: 0, tuna: 0,
+      redonion: 0, pepper: 0, feferoni: 0, artichoke: 0, pineapple: 0, banana: 0
+    };
+    toppingPositions = [];
+    cheesePositions = [];
+    drawBaseDough();
+    crustMat.color.setHex(0xebd0a2);
+    doughMat.color.setHex(0xffffff);
+    pizzaGroup.position.set(0, 0, 0);
+    pizzaGroup.rotation.y = 0;
+    phase = 'prep';
+    bakeProgress = 0;
+    document.getElementById('ovenHud').classList.remove('show');
+    document.getElementById('resultModal').classList.remove('show');
+    document.getElementById('phaseLabel').textContent = 'Förberedelse';
+    const bb = document.getElementById('bakeBtn');
+    bb.textContent = '🔥 Grädda!';
+    bb.classList.remove('pullout');
+    bb.disabled = false;
+    updateMeters();
+  }
+
+  // ---- Verktyg & interaktion ----
+  let activeTool = 'sauce';
+  let phase = 'prep'; // 'prep' | 'baking' | 'rated'
+  let bakeProgress = 0;
+  let camAngle = 0;
+  let camPitch = 0.88;
+  let isPainting = false;
+  let isOrbiting = false;
+  let lastX = 0, lastY = 0;
+  let sprinkleCooldown = 0;
+
+  const SAUCE_TOOLS = ['sauce', 'bea', 'kebabsas'];
+  const SPRINKLE_TOOLS = ['mozzarella', 'cheddar', 'gorgonzola', 'feta', 'curry', 'peanuts'];
+
+  document.querySelectorAll('.cat-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const cat = tab.dataset.cat;
+      document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.classList.toggle('hidden', btn.dataset.cat !== cat);
+      });
+    });
+  });
+
+  document.querySelectorAll('.tool-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeTool = btn.dataset.tool;
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', resetPizza);
+  document.getElementById('soundBtn').addEventListener('click', (e) => {
+    soundOn = !soundOn;
+    e.target.textContent = soundOn ? '🔊 Ljud' : '🔇 Tyst';
+  });
+
+  document.getElementById('bakeBtn').addEventListener('click', () => {
+    ensureAudio();
+    if (phase === 'prep') {
+      phase = 'baking';
+      bakeProgress = 0;
+      document.getElementById('ovenHud').classList.add('show');
+      document.getElementById('ovenLabel').textContent = '🔥 Gräddar långsamt i vedugnen... 0%';
+      document.getElementById('bakeProgressFill').style.width = '0%';
+      document.getElementById('phaseLabel').textContent = 'I stenugnen';
+      const bb = document.getElementById('bakeBtn');
+      bb.textContent = '🔥 Gräddas...';
+      bb.disabled = true;
+    }
+  });
+
+  document.getElementById('nextOrderBtn').addEventListener('click', () => {
+    currentOrderIdx++;
+    renderOrder();
+    resetPizza();
+  });
+
+  const raycaster = new THREE.Raycaster();
+  const mouse = new THREE.Vector2();
+
+  function getHitPoint(clientX, clientY) {
+    mouse.x = (clientX / innerWidth) * 2 - 1;
+    mouse.y = -(clientY / innerHeight) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+    const hits = raycaster.intersectObject(hitPlane);
+    if (!hits.length) return null;
+    return pizzaGroup.worldToLocal(hits[0].point.clone());
+  }
+
+  renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    ensureAudio();
+    if (e.button === 2) {
+      isOrbiting = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      return;
+    }
+    if (phase !== 'prep') return;
+    isPainting = true;
+    const p = getHitPoint(e.clientX, e.clientY);
+    if (!p) return;
+    if (SAUCE_TOOLS.includes(activeTool)) {
+      paintSauceAt(p.x, p.z, activeTool);
+    } else if (SPRINKLE_TOOLS.includes(activeTool)) {
+      sprinkleCheese(activeTool, p.x, p.z);
+    } else {
+      addTopping(activeTool, p.x, p.z);
+    }
+    updateMeters();
+  });
+
+  addEventListener('pointermove', (e) => {
+    if (isOrbiting) {
+      camAngle -= (e.clientX - lastX) * 0.008;
+      camPitch = THREE.MathUtils.clamp(camPitch + (e.clientY - lastY) * 0.005, 0.45, 1.32);
+      lastX = e.clientX;
+      lastY = e.clientY;
+      cursorRing.visible = false;
+      return;
+    }
+    if (phase !== 'prep') {
+      cursorRing.visible = false;
+      return;
+    }
+    const p = getHitPoint(e.clientX, e.clientY);
+    if (p) {
+      cursorRing.visible = true;
+      cursorRing.position.set(p.x, 0.56, p.z);
+    } else {
+      cursorRing.visible = false;
+    }
+    if (!isPainting || !p) return;
+    if (SAUCE_TOOLS.includes(activeTool)) {
+      paintSauceAt(p.x, p.z, activeTool);
+      updateMeters();
+    } else if (SPRINKLE_TOOLS.includes(activeTool) && sprinkleCooldown <= 0) {
+      sprinkleCheese(activeTool, p.x, p.z);
+      sprinkleCooldown = 0.055;
+      updateMeters();
+    }
+  });
+
+  addEventListener('pointerup', () => {
+    isPainting = false;
+    isOrbiting = false;
+  });
+
+  // ---- Betygssättning med 3 kritiker (10-gradig skala) ----
+  let pullTimer = 0;
+
+  function toTen(ratio) {
+    return Math.max(1, Math.min(10, Math.round(1 + ratio * 9)));
+  }
+
+  function finishBake() {
+    phase = 'rated';
+    document.getElementById('ovenHud').classList.remove('show');
+    document.getElementById('phaseLabel').textContent = 'Klar!';
+    document.getElementById('bakeBtn').disabled = true;
+
+    // 1) Sås & ost (Marco bedömer!)
+    const cov = getSauceCoverage();
+    const reqExtraSauces = (currentOrder.sauces || []).filter(s => s !== 'sauce');
+    let extraSauceRatio = 1;
+    if (reqExtraSauces.length > 0) {
+      let matchedS = 0;
+      reqExtraSauces.forEach(s => { if (sauceExtras[s] >= 4) matchedS++; });
+      extraSauceRatio = matchedS / reqExtraSauces.length;
+    }
+
+    const totalCheese = cheeseCounts.mozzarella + cheeseCounts.cheddar + cheeseCounts.gorgonzola + cheeseCounts.feta;
+    const reqCheeses = currentOrder.cheeses;
+    let matchedC = 0;
+    reqCheeses.forEach(c => { if (cheeseCounts[c] >= 10) matchedC++; });
+    const cheeseMatchRatio = matchedC / reqCheeses.length;
+    const cheeseAmtRatio = totalCheese >= 36 && totalCheese <= 220 ? 1 : totalCheese > 12 ? 0.6 : 0.2;
+
+    const reqSprinkles = currentOrder.sprinkles || [];
+    let sprinkleRatio = 1;
+    if (reqSprinkles.length > 0) {
+      let matchedSp = 0;
+      reqSprinkles.forEach(sp => { if (cheeseCounts[sp] >= 8) matchedSp++; });
+      sprinkleRatio = matchedSp / reqSprinkles.length;
+    }
+
+    const marcoRatio = Math.min(1, cov / 0.75) * 0.45 + extraSauceRatio * 0.2 + cheeseMatchRatio * 0.2 + cheeseAmtRatio * 0.15;
+    const marcoScore = toTen(marcoRatio);
+
+    // 2) Toppings & beställning (Astrid bedömer!)
+    const reqEntries = Object.entries(currentOrder.toppings);
+    let topRatio = 0;
+    reqEntries.forEach(([k, want]) => {
+      const got = toppingCounts[k];
+      const r = 1 - Math.min(1, Math.abs(got - want) / Math.max(want, 3));
+      topRatio += r / reqEntries.length;
+    });
+    const astridRatio = topRatio * 0.8 + sprinkleRatio * 0.2;
+    const astridScore = toTen(astridRatio);
+
+    // 3) Helhetsintryck & balans (Chef Luigi bedömer!)
+    const totalTop = Object.values(toppingCounts).reduce((a, b) => a + b, 0);
+    const balance = (totalTop >= 5 ? 0.35 : totalTop / 14) + Math.min(1, cov / 0.7) * 0.35 + cheeseAmtRatio * 0.3;
+    const luigiScore = toTen(balance * 0.65 + ((marcoRatio + astridRatio) / 2) * 0.35);
+
+    const avg = ((marcoScore + astridScore + luigiScore) / 3).toFixed(1);
+
+    const critics = [
+      {
+        avatar: '👨‍🍳',
+        name: 'Marco',
+        score: marcoScore,
+        note: marcoScore >= 8 ? '"Sås & ost som i Neapel!"' : marcoScore >= 5 ? '"Helt okej grund, mer sås!"' : '"För lite sås eller ost!"'
+      },
+      {
+        avatar: '🧑‍🦰',
+        name: 'Astrid',
+        score: astridScore,
+        note: astridScore >= 8 ? '"Exakt som beställt!"' : astridScore >= 5 ? '"Nästan rätt toppings!"' : '"Saknas favoritingredienser."'
+      },
+      {
+        avatar: '🧔',
+        name: 'Chef Luigi',
+        score: luigiScore,
+        note: luigiScore >= 8 ? '"Magisk balans & fin presentation!"' : luigiScore >= 5 ? '"Bra helhet, schysst kant."' : '"Mer balans mellan sås & ost!"'
+      }
+    ];
+
+    const row = document.getElementById('criticsRow');
+    row.innerHTML = '';
+    critics.forEach((c) => {
+      const card = document.createElement('div');
+      card.className = 'critic-card';
+      card.innerHTML = `
+        <div class="score-paddle">${c.score}</div>
+        <div class="critic-avatar">${c.avatar}</div>
+        <div class="critic-name">${c.name}</div>
+        <div class="critic-note">${c.note}</div>
+      `;
+      row.appendChild(card);
+    });
+
+    const quote = avg >= 8.5
+      ? '"Mamma mia! Tre stående ovationer i pizzerian!"'
+      : avg >= 6.5
+        ? '"Bellissimo! En riktigt god svensk pizzeria-klassiker."'
+        : avg >= 4.5
+          ? '"Okej pizza! Gästerna äter upp, men vill ha lite mer kärlek."'
+          : '"Hmm... vi kanske ska testa en ny deg och börja om?"';
+
+    // Dölj snitt och slutsats tills alla tre kritiker lyft sina skyltar!
+    const scoreEl = document.getElementById('resultScore');
+    const quoteEl = document.getElementById('resultQuote');
+    scoreEl.style.opacity = '0';
+    quoteEl.style.opacity = '0';
+    scoreEl.textContent = `Snittbetyg: ${avg} / 10`;
+    quoteEl.textContent = quote;
+    document.getElementById('breakdown').innerHTML = `
+      <div class="b-row"><span>Tomatsås (${Math.round(cov * 100)}% täckning)</span><strong>${Math.round(cov * 100)}%</strong></div>
+      <div class="b-row"><span>Ost (${totalCheese} strössel)</span><strong>${totalCheese} st</strong></div>
+      <div class="b-row"><span>Toppings lagda</span><strong>${totalTop} st</strong></div>
+      <div class="b-row"><span>Gräddning i vedugn</span><strong>Perfekt gyllene ✨</strong></div>
+    `;
+    document.getElementById('resultModal').classList.add('show');
+
+    // Kritikerna lyfter upp sina skyltar en efter en!
+    const cards = Array.from(row.querySelectorAll('.critic-card'));
+    cards.forEach((card, i) => {
+      setTimeout(() => {
+        card.classList.add('shown');
+        tone(380 + i * 95, 520 + i * 110, 0.14, 'triangle', 0.09);
+      }, 380 + i * 620);
+    });
+    setTimeout(() => {
+      scoreEl.style.transition = 'opacity 0.4s';
+      quoteEl.style.transition = 'opacity 0.4s';
+      scoreEl.style.opacity = '1';
+      quoteEl.style.opacity = '1';
+      sfxFanfare(Number(avg) >= 6.0);
+    }, 380 + cards.length * 620);
+  }
+
+  // Ångpartiklar
+  const steamGeo = new THREE.SphereGeometry(0.18, 8, 8);
+  function spawnSteam() {
+    const m = new THREE.Mesh(
+      steamGeo,
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 })
+    );
+    m.position.set(
+      pizzaGroup.position.x + (Math.random() - 0.5) * 4,
+      0.7,
+      pizzaGroup.position.z + (Math.random() - 0.5) * 4
+    );
+    scene.add(m);
+    steamParticles.push({ mesh: m, life: 1.0 });
+  }
+
+  // ---- Animationsloop ----
+  const clock = new THREE.Clock();
+  const desiredCamPos = new THREE.Vector3();
+  const lookTarget = new THREE.Vector3();
+  const rawDough = new THREE.Color(0xebd0a2);
+  const goldDough = new THREE.Color(0xc97b32);
+  const toastedCheese = new THREE.Color(0xd99b26);
+  const tmpColor = new THREE.Color();
+  const bubbleGeo = new THREE.SphereGeometry(0.14, 10, 8);
+  const bubbleMatBase = new THREE.MeshStandardMaterial({ color: 0xf6c959, roughness: 0.25 });
+
+  function spawnCheeseBubble() {
+    const a = Math.random() * Math.PI * 2;
+    const r = Math.random() * (PIZZA_R - 0.7);
+    const b = new THREE.Mesh(bubbleGeo, bubbleMatBase.clone());
+    b.position.set(Math.cos(a) * r, 0.45, Math.sin(a) * r);
+    b.scale.set(0.2, 0.1, 0.2);
+    toppingsGroup.add(b);
+    bubbleMeshes.push({ mesh: b, age: 0, maxAge: 0.7 + Math.random() * 0.6 });
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+    if (sprinkleCooldown > 0) sprinkleCooldown -= dt;
+
+    // Ugnsfräs (subtilt brusljud under gräddning)
+    if (sizzleGain && audioCtx) {
+      const targetGain = (soundOn && phase === 'baking') ? 0.022 : 0.0;
+      sizzleGain.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.18);
+    }
+
+    // Fladdrande ugnsljus & levande 3D-lågor
+    const flicker = 0.85 + Math.sin(t * 17) * 0.1 + Math.cos(t * 29) * 0.08;
+    ovenLight.intensity = (phase === 'baking' ? 4.8 : 2.1) * flicker;
+    ovenGlow.material.opacity = (phase === 'baking' ? 0.65 : 0.34) * flicker;
+    for (const fl of flames) {
+      const s = (phase === 'baking' ? 1.18 : 0.82) + Math.sin(t * 14 + fl.phase) * 0.22;
+      fl.mesh.scale.set(0.9 + Math.sin(t * 11 + fl.phase) * 0.15, s, 0.9);
+      fl.mesh.position.x = fl.baseX + Math.sin(t * 9 + fl.phase) * 0.08;
+    }
+
+    // Fallande ostströssel & toppings
+    for (let i = fallingParticles.length - 1; i >= 0; i--) {
+      const p = fallingParticles[i];
+      p.vy -= 14 * dt;
+      p.mesh.position.y += p.vy * dt;
+      if (p.rotSpeed) {
+        p.mesh.rotation.x += p.rotSpeed * dt;
+        p.mesh.rotation.z += p.rotSpeed * dt;
+      }
+      if (p.mesh.position.y <= p.targetY) {
+        p.mesh.position.y = p.targetY;
+        if (p.isCheese) {
+          p.mesh.rotation.x = (Math.random() - 0.5) * 0.25;
+          p.mesh.rotation.z = (Math.random() - 0.5) * 0.25;
+        }
+        fallingParticles.splice(i, 1);
+      }
+    }
+
+    // Bubblande ostblåsor
+    for (let i = bubbleMeshes.length - 1; i >= 0; i--) {
+      const b = bubbleMeshes[i];
+      b.age += dt;
+      const u = b.age / b.maxAge;
+      if (u >= 1) {
+        toppingsGroup.remove(b.mesh);
+        bubbleMeshes.splice(i, 1);
+      } else {
+        const s = Math.sin(u * Math.PI);
+        b.mesh.scale.set(0.4 + s * 1.15, 0.18 + s * 0.65, 0.4 + s * 1.15);
+      }
+    }
+
+    // Ånga
+    for (let i = steamParticles.length - 1; i >= 0; i--) {
+      const s = steamParticles[i];
+      s.life -= dt * 0.85;
+      s.mesh.position.y += dt * 1.4;
+      s.mesh.scale.setScalar(1 + (1 - s.life) * 2.2);
+      s.mesh.material.opacity = Math.max(0, s.life * 0.35);
+      if (s.life <= 0) {
+        scene.remove(s.mesh);
+        steamParticles.splice(i, 1);
+      }
+    }
+
+    // Faser
+    if (phase === 'baking') {
+      // Placera pizzan synligt inne på den breda, öppna stenhärden framför lågorna!
+      pizzaGroup.position.z = THREE.MathUtils.lerp(pizzaGroup.position.z, -5.9, dt * 2.5);
+      pizzaGroup.rotation.y += dt * 0.28;
+      bakeProgress = Math.min(1, bakeProgress + dt * 0.11); // ~9 sekunder långsam gräddning
+      const pct = Math.round(bakeProgress * 100);
+      document.getElementById('bakeProgressFill').style.width = `${pct}%`;
+      document.getElementById('ovenLabel').textContent =
+        pct < 40
+          ? `🔥 Gräddar i den öppna stenugnen... ${pct}%`
+          : pct < 82
+            ? `🧀 Osten smälter, bubblar & blir gyllenbrun... ${pct}%`
+            : `✨ Perfekt gyllene! Strax klar... ${pct}%`;
+
+      if (Math.random() < 0.3) spawnSteam();
+      if (bakeProgress > 0.25 && Math.random() < 0.22) spawnCheeseBubble();
+
+      // Mjuk gyllenbrun gräddning av degkant & botten
+      tmpColor.copy(rawDough).lerp(goldDough, bakeProgress);
+      crustMat.color.copy(tmpColor);
+      doughMat.color.setRGB(
+        1 - bakeProgress * 0.08,
+        1 - bakeProgress * 0.16,
+        1 - bakeProgress * 0.24
+      );
+
+      // Smält & bryn varje ostbit synligt i realtid!
+      for (const cm of cheeseMeshes) {
+        cm.mesh.scale.set(
+          cm.baseScale.x * (1 + bakeProgress * 0.45),
+          cm.baseScale.y * (1 - bakeProgress * 0.42),
+          cm.baseScale.z * (1 + bakeProgress * 0.45)
+        );
+        cm.mesh.material.color.copy(cm.baseColor).lerp(toastedCheese, bakeProgress * 0.72);
+        cm.mesh.material.roughness = 0.45 - bakeProgress * 0.22;
+      }
+
+      if (bakeProgress >= 1) {
+        phase = 'pulling';
+        pullTimer = 1.4;
+        sfxBell();
+        document.getElementById('ovenLabel').textContent = '🔔 Pling! Tar ut pizzan ur ugnen...';
+        document.getElementById('phaseLabel').textContent = 'Tar ut pizzan';
+      }
+    } else if (phase === 'pulling') {
+      pizzaGroup.position.z = THREE.MathUtils.lerp(pizzaGroup.position.z, 0, dt * 3.2);
+      if (Math.random() < 0.25) spawnSteam();
+      pullTimer -= dt;
+      if (pullTimer <= 0) {
+        finishBake();
+      }
+    } else if (phase === 'rated') {
+      pizzaGroup.position.z = THREE.MathUtils.lerp(pizzaGroup.position.z, 0, dt * 4.0);
+      pizzaGroup.rotation.y += dt * 0.45;
+      if (Math.random() < 0.08) spawnSteam();
+    } else {
+      pizzaGroup.position.z = THREE.MathUtils.lerp(pizzaGroup.position.z, 0, dt * 4.0);
+    }
+
+    // Kamera (tydlig sikt ner mot pizzan och rakt in i den öppna ugnen!)
+    if (phase === 'baking') {
+      desiredCamPos.set(Math.sin(t * 0.42) * 2.2, 4.35, -0.2);
+      lookTarget.set(0, 0.7, -6.3);
+    } else if (phase === 'pulling') {
+      desiredCamPos.set(0, 5.4, 7.6);
+      lookTarget.set(0, 0.4, -2.0);
+    } else {
+      const dist = 10.6;
+      desiredCamPos.set(
+        Math.sin(camAngle) * Math.cos(camPitch) * dist,
+        Math.sin(camPitch) * dist,
+        Math.cos(camAngle) * Math.cos(camPitch) * dist
+      );
+      lookTarget.set(0, 0.2, 0);
+    }
+    camera.position.lerp(desiredCamPos, 1 - Math.exp(-dt * 5.0));
+    camera.lookAt(lookTarget);
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  drawBaseDough();
+  updateMeters();
+
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+})();
+</script>
+</body>
+</html>
