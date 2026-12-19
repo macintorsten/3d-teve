@@ -268,23 +268,32 @@
   .stop-btn {
     appearance: none;
     background: none;
-    border: 1px solid var(--hairline);
-    border-radius: 999px;
+    border: none;
     color: var(--ink);
     font-family: var(--font-body);
-    font-size: 12px;
-    letter-spacing: 0.12em;
+    font-size: 11px;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    padding: 7px 15px;
+    padding: 6px 0;
     cursor: pointer;
     flex-shrink: 0;
-    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0.88;
+    transition: color 0.2s ease, opacity 0.2s ease, transform 0.15s ease;
+  }
+  .stop-btn svg {
+    width: 13px;
+    height: 13px;
+    fill: currentColor;
+    transition: transform 0.2s ease;
   }
   .stop-btn:hover {
-    border-color: var(--accent);
     color: var(--accent);
-    background: rgba(255, 255, 255, 0.05);
+    opacity: 1;
   }
+  .stop-btn:active svg { transform: scale(0.88); }
 
   .region-select {
     appearance: none;
@@ -399,7 +408,10 @@
       </div>
 
       <div class="controls">
-        <button class="stop-btn" id="stopBtn">Spela</button>
+        <button class="stop-btn" id="stopBtn" aria-label="Spela eller stoppa">
+          <svg id="stopIcon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5l9 5.5-9 5.5V2.5z"/></svg>
+          <span id="stopText">Spela</span>
+        </button>
         <select class="region-select hidden" id="p4Region" aria-label="Välj P4-ort">
           <option value="701">Stockholm</option>
           <option value="212">Göteborg</option>
@@ -451,7 +463,16 @@
   const vol = document.getElementById('vol');
   const p4Region = document.getElementById('p4Region');
   const stopBtn = document.getElementById('stopBtn');
+  const stopIcon = document.getElementById('stopIcon');
+  const stopText = document.getElementById('stopText');
   const buttons = Array.from(document.querySelectorAll('.ch-btn'));
+
+  function setPlayBtn(playing) {
+    stopText.textContent = playing ? 'Stopp' : 'Spela';
+    stopIcon.innerHTML = playing
+      ? '<rect x="3" y="3" width="10" height="10" rx="1"/>'
+      : '<path d="M4 2.5l9 5.5-9 5.5V2.5z"/>';
+  }
 
   let activeKey = null;
   let lastKey = 'p1';
@@ -533,7 +554,7 @@
     activeKey = key;
     lastKey = key;
     setActiveUI(key);
-    stopBtn.textContent = 'Stopp';
+    setPlayBtn(true);
     nowTitle.textContent = ch.name;
     nowSub.textContent = 'Ansluter...';
     setLamp('Ansluter', false);
@@ -546,7 +567,7 @@
         updateProgramInfo(key);
       }).catch((err) => {
         setLamp('Klicka igen', false);
-        stopBtn.textContent = 'Spela';
+        setPlayBtn(false);
         nowSub.textContent = 'Ljudet blockerades: ' + (err?.name || 'fel');
       });
     }
@@ -562,7 +583,7 @@
     audio.removeAttribute('src');
     audio.load();
     setActiveUI(null);
-    stopBtn.textContent = 'Spela';
+    setPlayBtn(false);
     nowTitle.textContent = CHANNELS[lastKey]?.name || 'Sveriges Radio';
     nowSub.textContent = 'Stoppad';
     setLamp('Av', false);

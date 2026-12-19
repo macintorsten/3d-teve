@@ -1,7 +1,7 @@
 {
-  "name": "SR-AMP — Sveriges Radio Winamp",
-  "short_name": "SR-AMP",
-  "description": "Modern Winamp-inspirerad Sveriges Radio-spelare med EQ, visualiserare och wacko-lägen.",
+  "name": "Sveriges Radio",
+  "short_name": "SR Radio",
+  "description": "Avskalad fotorealistisk Sveriges Radio-spelare för P1–P4.",
   "lang": "sv",
   "start_url": "./",
   "scope": "./",
