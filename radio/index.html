@@ -14,14 +14,14 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Courier+Prime:wght@400;700&family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;500&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@500;700&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Serif+Display:ital@1&family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
 <style>
-  /* P1 — 1979 */
+  /* Gemensam lugn typografi för hela gränssnittet */
   :root {
-    --font-display: 'Playfair Display', Georgia, serif;
-    --font-body: 'Courier Prime', ui-monospace, monospace;
+    --font-display: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-body: 'Inter', system-ui, -apple-system, sans-serif;
     --ink: #f7ead1;
-    --ink-muted: rgba(247, 234, 209, 0.68);
+    --ink-muted: rgba(247, 234, 209, 0.70);
     --accent: #f3b85a;
     --scrim-bottom: rgba(16, 10, 5, 0.90);
     --scrim-mid: rgba(16, 10, 5, 0.42);
@@ -30,10 +30,8 @@
 
   /* P2 — 1958 */
   body[data-era="p2"] {
-    --font-display: 'DM Serif Display', Georgia, serif;
-    --font-body: 'Cormorant Garamond', Georgia, serif;
     --ink: #f5e6c8;
-    --ink-muted: rgba(245, 230, 200, 0.70);
+    --ink-muted: rgba(245, 230, 200, 0.72);
     --accent: #e5be6c;
     --scrim-bottom: rgba(10, 7, 4, 0.92);
     --scrim-mid: rgba(10, 7, 4, 0.44);
@@ -42,10 +40,8 @@
 
   /* P3 — 1995 */
   body[data-era="p3"] {
-    --font-display: 'Space Grotesk', system-ui, sans-serif;
-    --font-body: 'JetBrains Mono', ui-monospace, monospace;
     --ink: #e8fbf7;
-    --ink-muted: rgba(210, 244, 238, 0.68);
+    --ink-muted: rgba(210, 244, 238, 0.70);
     --accent: #5ef2d6;
     --scrim-bottom: rgba(8, 16, 22, 0.90);
     --scrim-mid: rgba(8, 16, 22, 0.40);
@@ -54,10 +50,8 @@
 
   /* P4 — 1986 */
   body[data-era="p4"] {
-    --font-display: 'Archivo Black', system-ui, sans-serif;
-    --font-body: 'IBM Plex Mono', ui-monospace, monospace;
     --ink: #ffe3d0;
-    --ink-muted: rgba(255, 210, 180, 0.68);
+    --ink-muted: rgba(255, 210, 180, 0.70);
     --accent: #ff7a3b;
     --scrim-bottom: rgba(10, 7, 6, 0.92);
     --scrim-mid: rgba(10, 7, 6, 0.46);
@@ -143,10 +137,10 @@
     margin-top: 4px;
     font-family: var(--font-body);
     font-size: 12px;
+    font-weight: 500;
     letter-spacing: 0.22em;
     color: var(--ink-muted);
   }
-  body[data-era="p2"] .era { font-size: 15px; font-style: italic; letter-spacing: 0.08em; }
 
   .status {
     display: inline-flex;
@@ -208,7 +202,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  body[data-era="p2"] .now-sub { font-size: 17px; font-style: italic; }
 
   /* Minimalist channel tabs sitting directly on a hairline scale */
   .channels-wrap {
@@ -226,15 +219,36 @@
     background: none;
     border: none;
     color: var(--ink-muted);
-    font-family: var(--font-display);
-    font-size: clamp(26px, 6.8vw, 34px);
-    letter-spacing: 0.03em;
+    font-size: clamp(27px, 7vw, 35px);
     padding: 16px 0 12px;
     min-height: 58px;
     cursor: pointer;
     text-align: center;
     opacity: 0.72;
+    line-height: 1;
     transition: color 0.25s ease, opacity 0.25s ease, transform 0.2s ease, text-shadow 0.3s ease;
+  }
+  /* Egen permanent typografisk karaktär per kanal */
+  .ch-btn[data-ch="p1"] {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .ch-btn[data-ch="p2"] {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-style: italic;
+    font-size: clamp(29px, 7.4vw, 38px);
+    letter-spacing: 0.01em;
+  }
+  .ch-btn[data-ch="p3"] {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+  }
+  .ch-btn[data-ch="p4"] {
+    font-family: 'Archivo Black', system-ui, sans-serif;
+    font-size: clamp(24px, 6.2vw, 31px);
+    letter-spacing: 0.03em;
   }
   .ch-btn:hover { opacity: 1; color: var(--ink); }
   .ch-btn.active {
