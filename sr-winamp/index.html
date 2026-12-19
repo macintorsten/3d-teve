@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Sveriges Radio — Fyra årtionden</title>
-<meta name="description" content="Fotorealistisk Sveriges Radio-spelare för P1–P4 där varje kanal har sitt eget svenska årtionde och typsnitt." />
+<title>Sveriges Radio</title>
+<meta name="description" content="Avskalad fotorealistisk Sveriges Radio-spelare för P1–P4." />
 <meta name="theme-color" content="#1e140b" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,111 +14,67 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Courier+Prime:wght@400;700&family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;600&family=JetBrains+Mono:wght@400;700&family=Playfair+Display:wght@700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Courier+Prime:wght@400;700&family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;500&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@500;700&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet" />
 <style>
-  /* Default: P1 — 1970-tal (Folkhemmet & Teak) */
+  /* P1 — 1979 */
   :root {
     --font-display: 'Playfair Display', Georgia, serif;
     --font-body: 'Courier Prime', ui-monospace, monospace;
-    --panel-bg: linear-gradient(180deg, rgba(58, 36, 19, 0.87) 0%, rgba(28, 17, 9, 0.94) 100%);
-    --panel-border: rgba(219, 173, 98, 0.48);
-    --dial-bg: linear-gradient(180deg, #3b240c 0%, #704312 48%, #47290a 100%);
-    --dial-glow: rgba(255, 178, 70, 0.58);
-    --dial-text: #ffe3a6;
-    --needle: #ff4726;
-    --title-color: #ffe8bc;
-    --sub-color: #dfc392;
-    --accent: #f0ae3f;
-    --lamp-on: #ffd166;
-    --btn-bg: linear-gradient(180deg, #dfd7c9 0%, #b6ac9b 58%, #988d7b 100%);
-    --btn-text: #1f140a;
-    --btn-shadow: #4a3a26;
-    --btn-active-bg: linear-gradient(180deg, #ffe29f 0%, #e5a93c 60%, #c6831c 100%);
-    --btn-active-shadow: #6e450a;
-    --panel-radius: 14px;
-    --btn-radius: 9px;
+    --ink: #f7ead1;
+    --ink-muted: rgba(247, 234, 209, 0.68);
+    --accent: #f3b85a;
+    --scrim-bottom: rgba(16, 10, 5, 0.90);
+    --scrim-mid: rgba(16, 10, 5, 0.42);
+    --hairline: rgba(247, 234, 209, 0.24);
   }
 
-  /* P2 — 1958 (Konserthus, Bakelit & Vinyl) */
+  /* P2 — 1958 */
   body[data-era="p2"] {
     --font-display: 'DM Serif Display', Georgia, serif;
     --font-body: 'Cormorant Garamond', Georgia, serif;
-    --panel-bg: linear-gradient(180deg, rgba(28, 22, 16, 0.90) 0%, rgba(12, 9, 6, 0.95) 100%);
-    --panel-border: rgba(212, 175, 95, 0.56);
-    --dial-bg: linear-gradient(180deg, #1d150c 0%, #4b3617 50%, #24190c 100%);
-    --dial-glow: rgba(235, 190, 96, 0.45);
-    --dial-text: #f3dfb0;
-    --needle: #e8b04b;
-    --title-color: #f7e6c4;
-    --sub-color: #d8c298;
-    --accent: #d4af5f;
-    --lamp-on: #f5d380;
-    --btn-bg: linear-gradient(180deg, #2d2620 0%, #16120e 100%);
-    --btn-text: #f0dfbd;
-    --btn-shadow: #050403;
-    --btn-active-bg: linear-gradient(180deg, #e7c679 0%, #b88a35 100%);
-    --btn-active-shadow: #573d11;
-    --panel-radius: 22px;
-    --btn-radius: 14px;
+    --ink: #f5e6c8;
+    --ink-muted: rgba(245, 230, 200, 0.70);
+    --accent: #e5be6c;
+    --scrim-bottom: rgba(10, 7, 4, 0.92);
+    --scrim-mid: rgba(10, 7, 4, 0.44);
+    --hairline: rgba(229, 190, 108, 0.28);
   }
 
-  /* P3 — 1995 (Tracks, Silver Boombox & CD) */
+  /* P3 — 1995 */
   body[data-era="p3"] {
     --font-display: 'Space Grotesk', system-ui, sans-serif;
     --font-body: 'JetBrains Mono', ui-monospace, monospace;
-    --panel-bg: linear-gradient(180deg, rgba(32, 42, 52, 0.88) 0%, rgba(15, 22, 30, 0.94) 100%);
-    --panel-border: rgba(112, 232, 212, 0.48);
-    --dial-bg: linear-gradient(180deg, #0b2426 0%, #144446 50%, #0b272a 100%);
-    --dial-glow: rgba(74, 242, 216, 0.48);
-    --dial-text: #9efce9;
-    --needle: #4affd7;
-    --title-color: #e4fffb;
-    --sub-color: #8fd8cf;
-    --accent: #3be8c8;
-    --lamp-on: #54ffe0;
-    --btn-bg: linear-gradient(180deg, #dce3e8 0%, #a3b0b9 62%, #8695a0 100%);
-    --btn-text: #102026;
-    --btn-shadow: #2f3e48;
-    --btn-active-bg: linear-gradient(180deg, #6cffdf 0%, #1bc7a8 100%);
-    --btn-active-shadow: #0c6354;
-    --panel-radius: 18px;
-    --btn-radius: 999px;
+    --ink: #e8fbf7;
+    --ink-muted: rgba(210, 244, 238, 0.68);
+    --accent: #5ef2d6;
+    --scrim-bottom: rgba(8, 16, 22, 0.90);
+    --scrim-mid: rgba(8, 16, 22, 0.40);
+    --hairline: rgba(158, 252, 233, 0.24);
   }
 
-  /* P4 — 1986 (Lokalradio, Bilradio & Regnkväll) */
+  /* P4 — 1986 */
   body[data-era="p4"] {
     --font-display: 'Archivo Black', system-ui, sans-serif;
     --font-body: 'IBM Plex Mono', ui-monospace, monospace;
-    --panel-bg: linear-gradient(180deg, rgba(26, 22, 20, 0.90) 0%, rgba(11, 9, 9, 0.95) 100%);
-    --panel-border: rgba(255, 118, 48, 0.45);
-    --dial-bg: linear-gradient(180deg, #1b0c06 0%, #3d1607 50%, #1c0b05 100%);
-    --dial-glow: rgba(255, 106, 36, 0.55);
-    --dial-text: #ff9c5e;
-    --needle: #ff4520;
-    --title-color: #ffd3b5;
-    --sub-color: #e09c72;
-    --accent: #ff6e2a;
-    --lamp-on: #ff7e36;
-    --btn-bg: linear-gradient(180deg, #3c3a39 0%, #201e1d 100%);
-    --btn-text: #f3e4d8;
-    --btn-shadow: #0a0909;
-    --btn-active-bg: linear-gradient(180deg, #ff964f 0%, #d94a16 100%);
-    --btn-active-shadow: #6b2108;
-    --panel-radius: 8px;
-    --btn-radius: 6px;
+    --ink: #ffe3d0;
+    --ink-muted: rgba(255, 210, 180, 0.68);
+    --accent: #ff7a3b;
+    --scrim-bottom: rgba(10, 7, 6, 0.92);
+    --scrim-mid: rgba(10, 7, 6, 0.46);
+    --hairline: rgba(255, 145, 92, 0.26);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
   html, body {
     height: 100%;
-    color: var(--title-color);
-    background: #140e08;
+    background: #120c07;
+    color: var(--ink);
     overflow: hidden;
     font-family: var(--font-body);
   }
 
-  /* Crossfading photorealistic backgrounds */
+  /* Crossfading full-bleed photographs */
   .bg-layer {
     position: fixed;
     inset: 0;
@@ -126,22 +82,31 @@
     background-size: cover;
     background-repeat: no-repeat;
     opacity: 0;
-    transition: opacity 0.85s ease;
-    will-change: opacity;
+    transform: scale(1.015);
+    transition: opacity 0.95s ease, transform 1.8s ease-out;
+    will-change: opacity, transform;
   }
-  .bg-layer.active { opacity: 1; }
+  .bg-layer.active { opacity: 1; transform: scale(1); }
   .bg-p1 { background-image: url('bg-folkhem.jpg'); }
   .bg-p2 { background-image: url('bg-p2-60s.jpg'); }
   .bg-p3 { background-image: url('bg-p3-90s.jpg'); }
   .bg-p4 { background-image: url('bg-p4-80s.jpg'); }
 
-  .vignette {
+  /* Seamless photographic gradient scrim — no hard UI box */
+  .scrim {
     position: fixed;
     inset: 0;
     pointer-events: none;
     background:
-      linear-gradient(180deg, rgba(10, 7, 4, 0.42) 0%, rgba(10, 7, 4, 0.14) 36%, rgba(8, 5, 3, 0.80) 100%),
-      radial-gradient(circle at 50% 42%, transparent 44%, rgba(0, 0, 0, 0.52) 100%);
+      linear-gradient(
+        180deg,
+        rgba(8, 6, 4, 0.56) 0%,
+        rgba(8, 6, 4, 0.08) 26%,
+        rgba(8, 6, 4, 0.04) 50%,
+        var(--scrim-mid) 70%,
+        var(--scrim-bottom) 100%
+      );
+    transition: background 0.7s ease;
   }
 
   .scene {
@@ -151,253 +116,207 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    padding: max(18px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    justify-content: space-between;
+    padding:
+      max(22px, env(safe-area-inset-top))
+      max(22px, env(safe-area-inset-right))
+      max(28px, env(safe-area-inset-bottom))
+      max(22px, env(safe-area-inset-left));
   }
 
   .header {
-    position: absolute;
-    top: max(18px, env(safe-area-inset-top));
-    left: 18px;
-    right: 18px;
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
-    text-shadow: 0 2px 12px rgba(0,0,0,0.88);
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.78);
   }
 
-  .title {
+  .brand {
     font-family: var(--font-display);
-    font-size: clamp(22px, 4.8vw, 31px);
+    font-size: clamp(20px, 4.4vw, 28px);
     letter-spacing: 0.04em;
-    color: var(--title-color);
-    line-height: 1.08;
-    transition: color 0.4s ease;
+    line-height: 1.05;
+    color: var(--ink);
   }
   .era {
-    margin-top: 3px;
+    margin-top: 4px;
     font-family: var(--font-body);
     font-size: 12px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--sub-color);
+    letter-spacing: 0.22em;
+    color: var(--ink-muted);
   }
-  body[data-era="p2"] .era { font-size: 14px; font-style: italic; text-transform: none; letter-spacing: 0.06em; }
+  body[data-era="p2"] .era { font-size: 15px; font-style: italic; letter-spacing: 0.08em; }
 
-  .lamp {
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     font-family: var(--font-body);
     font-size: 11px;
-    font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--sub-color);
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.45);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--ink-muted);
+    padding-top: 4px;
     white-space: nowrap;
-    transition: color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
   }
-  .lamp.on {
-    color: var(--lamp-on);
-    border-color: var(--lamp-on);
-    box-shadow: 0 0 14px color-mix(in srgb, var(--lamp-on) 55%, transparent);
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ink-muted);
+    opacity: 0.55;
+    transition: background 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+  }
+  .status.on { color: var(--accent); }
+  .status.on .dot {
+    opacity: 1;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
   }
 
-  .radio-panel {
-    width: min(470px, 100%);
-    background: var(--panel-bg);
-    border: 2px solid var(--panel-border);
-    border-radius: var(--panel-radius);
-    padding: 18px 18px 16px;
-    box-shadow:
-      0 22px 55px rgba(0, 0, 0, 0.72),
-      inset 0 1px 0 rgba(255, 255, 255, 0.18),
-      inset 0 -2px 10px rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+  /* Integrated bottom editorial controls — no box, no Winamp chrome */
+  .dock {
+    width: min(520px, 100%);
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    transition: background 0.45s ease, border-color 0.45s ease, border-radius 0.45s ease;
-  }
-
-  .dial {
-    position: relative;
-    height: 60px;
-    border-radius: 8px;
-    background: var(--dial-bg);
-    border: 2px solid rgba(0, 0, 0, 0.65);
-    box-shadow:
-      inset 0 0 22px var(--dial-glow),
-      0 1px 0 rgba(255, 255, 255, 0.16);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 0 14px;
-    transition: background 0.45s ease, box-shadow 0.45s ease;
-  }
-
-  .dial-ticks {
-    display: flex;
-    justify-content: space-between;
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--dial-text);
-    text-shadow: 0 0 8px var(--dial-glow);
-    opacity: 0.94;
-  }
-
-  .dial-line {
-    margin-top: 6px;
-    height: 8px;
-    background: repeating-linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--dial-text) 62%, transparent) 0 1px,
-      transparent 1px 10px
-    );
-    border-top: 1px solid color-mix(in srgb, var(--dial-text) 32%, transparent);
-  }
-
-  .needle {
-    position: absolute;
-    top: 6px;
-    bottom: 6px;
-    left: 12%;
-    width: 3px;
-    border-radius: 2px;
-    background: var(--needle);
-    box-shadow: 0 0 12px var(--needle);
-    transition: left 0.48s cubic-bezier(.25,.85,.3,1), background 0.35s ease;
+    gap: 16px;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
   }
 
   .now-playing {
-    text-align: center;
-    min-height: 44px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 2px;
+    gap: 3px;
+    min-height: 46px;
   }
   .now-title {
     font-family: var(--font-display);
-    font-size: 18px;
-    color: var(--title-color);
+    font-size: clamp(20px, 5vw, 28px);
+    line-height: 1.12;
+    color: var(--ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .now-sub {
     font-family: var(--font-body);
-    font-size: 12.5px;
-    color: var(--sub-color);
+    font-size: 13px;
+    color: var(--ink-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  body[data-era="p2"] .now-sub { font-size: 16px; font-style: italic; }
+  body[data-era="p2"] .now-sub { font-size: 17px; font-style: italic; }
 
+  /* Minimalist channel tabs sitting directly on a hairline scale */
+  .channels-wrap {
+    position: relative;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--hairline);
+  }
   .buttons {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
+    align-items: end;
   }
-
   .ch-btn {
     appearance: none;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: var(--btn-radius);
-    padding: 15px 6px;
-    background: var(--btn-bg);
-    color: var(--btn-text);
+    background: none;
+    border: none;
+    color: var(--ink-muted);
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: clamp(22px, 5.5vw, 29px);
+    letter-spacing: 0.03em;
+    padding: 6px 0 4px;
     cursor: pointer;
-    box-shadow:
-      0 5px 0 var(--btn-shadow),
-      0 8px 16px rgba(0, 0, 0, 0.48),
-      inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.3s ease, border-radius 0.35s ease;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
+    text-align: center;
+    opacity: 0.72;
+    transition: color 0.25s ease, opacity 0.25s ease, transform 0.2s ease, text-shadow 0.3s ease;
   }
-  .ch-btn small {
-    font-family: var(--font-body);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    opacity: 0.78;
-  }
-  .ch-btn:hover { filter: brightness(1.07); }
-  .ch-btn:active {
-    transform: translateY(3px);
-    box-shadow: 0 2px 0 var(--btn-shadow);
-  }
+  .ch-btn:hover { opacity: 1; color: var(--ink); }
   .ch-btn.active {
-    background: var(--btn-active-bg);
-    color: #160e07;
-    border-color: rgba(255, 255, 255, 0.7);
-    box-shadow:
-      0 2px 0 var(--btn-active-shadow),
-      0 0 22px color-mix(in srgb, var(--accent) 60%, transparent),
-      inset 0 1px 0 rgba(255, 255, 255, 0.7);
-    transform: translateY(2px);
+    opacity: 1;
+    color: var(--accent);
+    transform: translateY(-2px);
+    text-shadow: 0 0 22px color-mix(in srgb, var(--accent) 45%, transparent);
   }
 
+  /* Sliding hairline indicator */
+  .indicator {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 25%;
+    height: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    transition: transform 0.42s cubic-bezier(.22,.88,.28,1), background 0.35s ease, opacity 0.3s ease;
+    opacity: 0;
+  }
+  .indicator.visible { opacity: 1; }
+
+  /* Minimal transport + volume row */
   .controls {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding-top: 2px;
+    gap: 16px;
     flex-wrap: wrap;
   }
 
   .stop-btn {
     appearance: none;
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: none;
+    border: 1px solid var(--hairline);
     border-radius: 999px;
-    background: rgba(12, 8, 5, 0.65);
-    color: var(--title-color);
+    color: var(--ink);
     font-family: var(--font-body);
     font-size: 12px;
-    font-weight: 700;
-    padding: 8px 14px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 7px 15px;
     cursor: pointer;
     flex-shrink: 0;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
   }
-  .stop-btn:hover { background: rgba(255, 255, 255, 0.14); }
+  .stop-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(255, 255, 255, 0.05);
+  }
 
   .region-select {
     appearance: none;
-    border: 1px solid var(--panel-border);
-    border-radius: 999px;
-    background: rgba(12, 8, 5, 0.75);
-    color: var(--title-color);
+    -webkit-appearance: none;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--hairline);
+    border-radius: 0;
+    color: var(--ink);
     font-family: var(--font-body);
-    font-size: 11px;
-    padding: 7px 11px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    padding: 6px 2px;
     cursor: pointer;
     outline: none;
-    max-width: 100%;
     min-width: 0;
+    max-width: 100%;
   }
+  .region-select option { background: #1a120d; color: #ffe6d2; }
   .region-select.hidden { display: none; }
 
   .vol-wrap {
-    flex: 1 1 130px;
+    flex: 1 1 120px;
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     font-family: var(--font-body);
     font-size: 11px;
-    color: var(--sub-color);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
   }
   input[type="range"] {
     -webkit-appearance: none;
@@ -405,83 +324,82 @@
     flex: 1;
     min-width: 0;
     width: 100%;
-    height: 6px;
+    height: 2px;
+    background: var(--hairline);
     border-radius: 999px;
-    background: rgba(0, 0, 0, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.2);
     outline: none;
+    cursor: pointer;
   }
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 18px;
-    height: 18px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #ffffff, var(--accent));
-    border: 2px solid #19120b;
+    background: var(--accent);
+    border: none;
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
     cursor: pointer;
   }
   input[type="range"]::-moz-range-thumb {
-    width: 18px;
-    height: 18px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #ffffff, var(--accent));
-    border: 2px solid #19120b;
+    background: var(--accent);
+    border: none;
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
     cursor: pointer;
   }
 
   @media (max-width: 480px) {
+    .scene {
+      padding:
+        max(18px, env(safe-area-inset-top))
+        max(18px, env(safe-area-inset-right))
+        max(24px, env(safe-area-inset-bottom))
+        max(18px, env(safe-area-inset-left));
+    }
     body[data-era="p4"] .vol-wrap { flex: 1 1 100%; }
-  }
-  @media (max-width: 390px) {
-    .buttons { gap: 7px; }
-    .ch-btn { padding: 13px 4px; font-size: 20px; }
   }
 </style>
 </head>
 <body data-era="p1">
-  <!-- Stacked photorealistic decade backgrounds for smooth crossfade -->
   <div class="bg-layer bg-p1 active" id="bg-p1"></div>
   <div class="bg-layer bg-p2" id="bg-p2"></div>
   <div class="bg-layer bg-p3" id="bg-p3"></div>
   <div class="bg-layer bg-p4" id="bg-p4"></div>
-  <div class="vignette"></div>
+  <div class="scrim"></div>
 
   <div class="scene">
     <header class="header">
       <div>
-        <div class="title">SVERIGES RADIO</div>
+        <div class="brand">Sveriges Radio</div>
         <div class="era" id="eraLabel">1979</div>
       </div>
-      <div class="lamp" id="lamp">● AV</div>
+      <div class="status" id="lamp">
+        <span class="dot"></span>
+        <span id="lampText">Av</span>
+      </div>
     </header>
 
-    <section class="radio-panel" aria-label="Sveriges Radio P1 till P4">
-      <div class="dial" aria-hidden="true">
-        <div class="dial-ticks">
-          <span>P1 · 92.4</span>
-          <span>P2 · 96.2</span>
-          <span>P3 · 99.3</span>
-          <span>P4 · 103.3</span>
-        </div>
-        <div class="dial-line"></div>
-        <div class="needle" id="needle"></div>
-      </div>
-
+    <section class="dock" aria-label="Sveriges Radio P1 till P4">
       <div class="now-playing">
         <div class="now-title" id="nowTitle">Sveriges Radio</div>
         <div class="now-sub" id="nowSub">P1 – P4</div>
       </div>
 
-      <div class="buttons">
-        <button class="ch-btn" data-ch="p1">P1</button>
-        <button class="ch-btn" data-ch="p2">P2</button>
-        <button class="ch-btn" data-ch="p3">P3</button>
-        <button class="ch-btn" data-ch="p4">P4</button>
+      <div class="channels-wrap">
+        <div class="buttons">
+          <button class="ch-btn" data-ch="p1">P1</button>
+          <button class="ch-btn" data-ch="p2">P2</button>
+          <button class="ch-btn" data-ch="p3">P3</button>
+          <button class="ch-btn" data-ch="p4">P4</button>
+        </div>
+        <div class="indicator" id="indicator"></div>
       </div>
 
       <div class="controls">
-        <button class="stop-btn" id="stopBtn">▶ Spela</button>
+        <button class="stop-btn" id="stopBtn">Spela</button>
         <select class="region-select hidden" id="p4Region" aria-label="Välj P4-ort">
           <option value="701">Stockholm</option>
           <option value="212">Göteborg</option>
@@ -506,38 +424,10 @@
 <script>
 (() => {
   const CHANNELS = {
-    p1: {
-      id: 132,
-      name: 'Sveriges Radio P1',
-      era: '1979',
-      themeColor: '#1e140b',
-      url: 'https://live1.sr.se/p1-mp3-96',
-      pos: '12%'
-    },
-    p2: {
-      id: 163,
-      name: 'Sveriges Radio P2',
-      era: '1958',
-      themeColor: '#120d08',
-      url: 'https://live1.sr.se/p2-mp3-96',
-      pos: '37%'
-    },
-    p3: {
-      id: 164,
-      name: 'Sveriges Radio P3',
-      era: '1995',
-      themeColor: '#101820',
-      url: 'https://live1.sr.se/p3-mp3-96',
-      pos: '62%'
-    },
-    p4: {
-      id: 701,
-      name: 'P4 Stockholm',
-      era: '1986',
-      themeColor: '#160d09',
-      url: 'https://live1.sr.se/p4sth-mp3-96',
-      pos: '88%'
-    }
+    p1: { id: 132, name: 'Sveriges Radio P1', era: '1979', themeColor: '#1e140b', url: 'https://live1.sr.se/p1-mp3-96',    index: 0 },
+    p2: { id: 163, name: 'Sveriges Radio P2', era: '1958', themeColor: '#120d08', url: 'https://live1.sr.se/p2-mp3-96',    index: 1 },
+    p3: { id: 164, name: 'Sveriges Radio P3', era: '1995', themeColor: '#101820', url: 'https://live1.sr.se/p3-mp3-96',    index: 2 },
+    p4: { id: 701, name: 'P4 Stockholm',      era: '1986', themeColor: '#160d09', url: 'https://live1.sr.se/p4sth-mp3-96', index: 3 }
   };
 
   const P4_REGIONS = {
@@ -552,11 +442,12 @@
   };
 
   const audio = document.getElementById('audio');
-  const needle = document.getElementById('needle');
+  const indicator = document.getElementById('indicator');
   const eraLabel = document.getElementById('eraLabel');
   const nowTitle = document.getElementById('nowTitle');
   const nowSub = document.getElementById('nowSub');
   const lamp = document.getElementById('lamp');
+  const lampText = document.getElementById('lampText');
   const vol = document.getElementById('vol');
   const p4Region = document.getElementById('p4Region');
   const stopBtn = document.getElementById('stopBtn');
@@ -566,15 +457,12 @@
   let lastKey = 'p1';
   let infoTimer = null;
 
-  // Restore saved P4 region
   const savedP4 = localStorage.getItem('sr_p4_region');
   if (savedP4 && P4_REGIONS[savedP4]) {
     p4Region.value = savedP4;
     CHANNELS.p4.id = Number(savedP4);
     CHANNELS.p4.name = P4_REGIONS[savedP4].name;
     CHANNELS.p4.url = P4_REGIONS[savedP4].url;
-  } else {
-    CHANNELS.p4.url = P4_REGIONS[701].url;
   }
 
   audio.volume = Number(vol.value);
@@ -594,13 +482,16 @@
   function setActiveUI(key) {
     buttons.forEach((b) => b.classList.toggle('active', b.dataset.ch === key));
     if (key && CHANNELS[key]) {
-      needle.style.left = CHANNELS[key].pos;
+      indicator.style.transform = `translateX(${CHANNELS[key].index * 100}%)`;
+      indicator.classList.add('visible');
       applyEra(key);
+    } else {
+      indicator.classList.remove('visible');
     }
   }
 
   function setLamp(text, on) {
-    lamp.textContent = text;
+    lampText.textContent = text;
     lamp.classList.toggle('on', Boolean(on));
   }
 
@@ -617,9 +508,7 @@
       let line = 'Direktsändning';
       if (songRes.status === 'fulfilled') {
         const s = songRes.value?.playlist?.song;
-        if (s?.title) {
-          line = s.artist ? `${s.artist} — ${s.title}` : s.title;
-        }
+        if (s?.title) line = s.artist ? `${s.artist} — ${s.title}` : s.title;
       }
       if (line === 'Direktsändning' && epRes.status === 'fulfilled') {
         const ep = epRes.value?.channel?.currentscheduledepisode;
@@ -644,10 +533,10 @@
     activeKey = key;
     lastKey = key;
     setActiveUI(key);
-    stopBtn.textContent = '⏹ Stopp';
+    stopBtn.textContent = 'Stopp';
     nowTitle.textContent = ch.name;
-    nowSub.textContent = 'Ansluter till sändning...';
-    setLamp('● ANSLUTER', false);
+    nowSub.textContent = 'Ansluter...';
+    setLamp('Ansluter', false);
 
     audio.src = ch.url;
     audio.load();
@@ -656,8 +545,8 @@
       p.then(() => {
         updateProgramInfo(key);
       }).catch((err) => {
-        setLamp('● KLICKA IGEN', false);
-        stopBtn.textContent = '▶ Spela';
+        setLamp('Klicka igen', false);
+        stopBtn.textContent = 'Spela';
         nowSub.textContent = 'Ljudet blockerades: ' + (err?.name || 'fel');
       });
     }
@@ -672,11 +561,11 @@
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
-    buttons.forEach((b) => b.classList.remove('active'));
-    stopBtn.textContent = '▶ Spela';
+    setActiveUI(null);
+    stopBtn.textContent = 'Spela';
     nowTitle.textContent = CHANNELS[lastKey]?.name || 'Sveriges Radio';
     nowSub.textContent = 'Stoppad';
-    setLamp('● AV', false);
+    setLamp('Av', false);
   }
 
   buttons.forEach((btn) => {
@@ -704,17 +593,17 @@
   });
 
   audio.addEventListener('playing', () => {
-    setLamp('● PÅ LUFTEN', true);
+    setLamp('Direkt', true);
     if (activeKey) updateProgramInfo(activeKey);
   });
 
   audio.addEventListener('error', () => {
-    setLamp('● FEL', false);
-    nowSub.textContent = 'Kunde inte spela strömmen. Försök igen.';
+    setLamp('Fel', false);
+    nowSub.textContent = 'Kunde inte spela strömmen.';
   });
 
   if ('mediaSession' in navigator) {
-    navigator.mediaSession.setActionHandler('play', () => play(activeKey || 'p1'));
+    navigator.mediaSession.setActionHandler('play', () => play(activeKey || lastKey || 'p1'));
     navigator.mediaSession.setActionHandler('pause', stop);
     navigator.mediaSession.setActionHandler('stop', stop);
   }
