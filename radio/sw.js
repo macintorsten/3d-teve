@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sr-radio-shell-v11';
+const CACHE_NAME = 'sr-radio-shell-v12';
 const APP_SHELL = [
   './',
   './index.html',
@@ -41,18 +41,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Network-first so pull-to-refresh always gets fresh code and images; fallback to cache offline
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request)
-        .then((response) => {
-          if (response && response.ok && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.ok && response.type === 'basic') {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
