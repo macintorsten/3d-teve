@@ -279,61 +279,257 @@
   const sfxSlip = () => tone(520, 140, 0.28, 'sawtooth', 0.08);
   const sfxWin = () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, f * 1.02, 0.22, 'triangle', 0.1), i * 110));
 
-  // ---- Procedurtexturer för olika underlag ----
+  // ---- Fotorealistisk-inspirerade procedurtexturer + 2D-utklippsgubbar ----
   function makeSurfaceTex(kind) {
     const c = document.createElement('canvas');
-    c.width = 256; c.height = 256;
+    c.width = 512; c.height = 512;
     const ctx = c.getContext('2d');
     if (kind === 'asphalt') {
-      ctx.fillStyle = '#3d405b';
-      ctx.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 600; i++) {
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.14)';
-        ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
+      ctx.fillStyle = '#333642';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 6500; i++) {
+        const s = 32 + Math.floor(Math.random() * 58);
+        ctx.fillStyle = `rgba(${s},${s + 2},${s + 6},0.48)`;
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 2, 2 + Math.random() * 2);
       }
-      ctx.fillStyle = 'rgba(255,255,255,0.5)';
-      ctx.fillRect(122, 0, 12, 70);
-      ctx.fillRect(122, 128, 12, 70);
+      // Subtila sprickor & oljefläckar
+      ctx.strokeStyle = 'rgba(18,18,24,0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(80, 0); ctx.lineTo(110, 140); ctx.lineTo(95, 290); ctx.lineTo(130, 512);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+      ctx.fillRect(244, 0, 24, 150);
+      ctx.fillRect(244, 256, 24, 150);
     } else if (kind === 'cobble') {
-      ctx.fillStyle = '#5c5552';
-      ctx.fillRect(0, 0, 256, 256);
-      for (let y = 0; y < 256; y += 32) {
-        const off = ((y / 32) % 2) * 16;
-        for (let x = -16; x < 272; x += 32) {
-          const g = 135 + Math.floor(Math.random() * 45);
-          ctx.fillStyle = `rgb(${g},${g - 6},${g - 12})`;
-          ctx.beginPath();
-          ctx.roundRect(x + off + 3, y + 3, 26, 26, 6);
-          ctx.fill();
-        }
+      // Mörk fuktig fogbädd under 3D-kullerstenarna
+      ctx.fillStyle = '#2d2824';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 3000; i++) {
+        const g = 35 + Math.floor(Math.random() * 45);
+        ctx.fillStyle = `rgba(${g},${g - 3},${g - 6},0.45)`;
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 3, 3);
       }
     } else if (kind === 'ice') {
-      ctx.fillStyle = '#7bdff2';
-      ctx.fillRect(0, 0, 256, 256);
-      ctx.fillStyle = 'rgba(255,255,255,0.35)';
-      for (let i = 0; i < 16; i++) {
-        ctx.fillRect(Math.random() * 256, Math.random() * 256, 40 + Math.random() * 60, 8);
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, '#5ecbe6');
+      grad.addColorStop(0.5, '#a8ecff');
+      grad.addColorStop(1, '#489fb5');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.fillStyle = 'rgba(255,255,255,0.42)';
+      for (let i = 0; i < 32; i++) {
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 55 + Math.random() * 110, 4 + Math.random() * 9);
       }
     } else if (kind === 'carpet') {
-      ctx.fillStyle = '#e63946';
-      ctx.fillRect(0, 0, 256, 256);
-      ctx.fillStyle = '#ffd166';
-      ctx.fillRect(10, 0, 12, 256);
-      ctx.fillRect(234, 0, 12, 256);
-      ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      for (let y = 0; y < 256; y += 32) ctx.fillRect(0, y, 256, 8);
+      ctx.fillStyle = '#b51724';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let y = 0; y < 512; y += 6) {
+        ctx.fillStyle = y % 12 === 0 ? 'rgba(255,220,200,0.08)' : 'rgba(60,0,0,0.12)';
+        ctx.fillRect(0, y, 512, 3);
+      }
+      ctx.fillStyle = '#f4c44e';
+      ctx.fillRect(16, 0, 22, 512);
+      ctx.fillRect(474, 0, 22, 512);
+      ctx.strokeStyle = 'rgba(255,230,150,0.5)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(46, 0, 420, 512);
     } else if (kind === 'gravel') {
-      ctx.fillStyle = '#a89f91';
-      ctx.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 900; i++) {
-        const shade = 110 + Math.floor(Math.random() * 100);
-        ctx.fillStyle = `rgb(${shade},${shade - 10},${shade - 22})`;
-        ctx.fillRect(Math.random() * 256, Math.random() * 256, 5, 4);
+      ctx.fillStyle = '#8b8175';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 5500; i++) {
+        const shade = 80 + Math.floor(Math.random() * 125);
+        ctx.fillStyle = `rgb(${shade},${shade - 6},${shade - 15})`;
+        ctx.beginPath();
+        ctx.arc(Math.random() * 512, Math.random() * 512, 1.5 + Math.random() * 3.5, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function makeFacadeTexture(baseHex, brick) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 256, 512);
+    if (brick) {
+      for (let y = 0; y < 512; y += 24) {
+        const off = ((y / 24) % 2) * 24;
+        for (let x = -24; x < 280; x += 48) {
+          ctx.fillStyle = `rgba(0,0,0,${0.06 + Math.random() * 0.1})`;
+          ctx.fillRect(x + off + 2, y + 2, 44, 20);
+        }
+      }
+    } else {
+      for (let i = 0; i < 1200; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(60,40,30,0.06)';
+        ctx.fillRect(Math.random() * 256, Math.random() * 512, 5, 5);
+      }
+    }
+    // Fotorealistisk-känsla på fönster med himmelsreflektion & karm
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 2; col++) {
+        const wx = 34 + col * 116;
+        const wy = 48 + row * 138;
+        ctx.fillStyle = '#332d29';
+        ctx.fillRect(wx - 4, wy - 4, 76, 98);
+        const wg = ctx.createLinearGradient(wx, wy, wx + 68, wy + 90);
+        wg.addColorStop(0, '#72b6d9');
+        wg.addColorStop(0.5, '#2b4257');
+        wg.addColorStop(1, '#1a2230');
+        ctx.fillStyle = wg;
+        ctx.fillRect(wx, wy, 68, 90);
+        ctx.strokeStyle = '#f5efe6';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(wx, wy, 68, 90);
+        ctx.beginPath();
+        ctx.moveTo(wx + 34, wy); ctx.lineTo(wx + 34, wy + 90);
+        ctx.moveTo(wx, wy + 45); ctx.lineTo(wx + 68, wy + 45);
+        ctx.stroke();
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  // Handritade, fula & groteskt roliga 2D-utklippsgubbar (mixed media!)
+  function makeUglyGuySpriteTexture(variant) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 384;
+    const ctx = c.getContext('2d');
+    const suits = ['#3b5998', '#7a1f5c', '#2b7a5b', '#b8532a', '#6b705c'];
+    const skins = ['#e9c49d', '#d8b4a0', '#f0c8b0', '#cfa88c'];
+    const hairs = ['#2f241c', '#8c5319', '#5a5a5a', '#b5651d', '#1c1c1c'];
+
+    const suit = suits[variant % suits.length];
+    const skin = skins[variant % skins.length];
+    const hair = hairs[variant % hairs.length];
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Tjock vit klistermärkes-kontur så 2D-gubben verkligen poppar mot 3D-miljön!
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(128, 210, 92, 160, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Knubbiga ben
+    ctx.strokeStyle = '#141414';
+    ctx.lineWidth = 7;
+    ctx.fillStyle = '#252636';
+    ctx.beginPath();
+    ctx.roundRect(78, 270, 38, 86, 12);
+    ctx.roundRect(140, 270, 38, 86, 12);
+    ctx.fill(); ctx.stroke();
+
+    // Fånig svettig kostym / magputa
+    ctx.fillStyle = suit;
+    ctx.beginPath();
+    ctx.ellipse(128, 224, 68, 72, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // Slips / skjortkil
+    ctx.fillStyle = '#fff5e6';
+    ctx.beginPath();
+    ctx.moveTo(106, 162); ctx.lineTo(150, 162); ctx.lineTo(128, 222); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = variant % 2 === 0 ? '#e63946' : '#ffb703';
+    ctx.beginPath();
+    ctx.moveTo(122, 168); ctx.lineTo(134, 168); ctx.lineTo(140, 232); ctx.lineTo(128, 248); ctx.lineTo(116, 232); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Viftande armar
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.ellipse(54, 196 + (variant % 2) * 14, 18, 22, 0.3, 0, Math.PI * 2);
+    ctx.ellipse(202, 172 - (variant % 2) * 14, 18, 22, -0.4, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // Stort, vint & fult huvud
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.ellipse(128, 114, 58, 66, (variant % 2 === 0 ? 0.08 : -0.09), 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // Rufsigt hår / flint / skäggstubb
+    ctx.fillStyle = hair;
+    if (variant % 3 === 0) {
+      // Kammöver!
+      ctx.beginPath();
+      ctx.moveTo(74, 86);
+      ctx.quadraticCurveTo(126, 24, 186, 82);
+      ctx.quadraticCurveTo(136, 62, 74, 86);
+      ctx.fill(); ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(76, 84, 24, 0, Math.PI * 2);
+      ctx.arc(178, 86, 22, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Skäggstubb / haka
+    ctx.fillStyle = 'rgba(40,30,25,0.28)';
+    for (let i = 0; i < 42; i++) {
+      ctx.fillRect(92 + Math.random() * 72, 140 + Math.random() * 30, 3, 3);
+    }
+
+    // Skeva, stirrande ögon (en större än den andra!)
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(104, 102, 19, 0, Math.PI * 2);
+    ctx.arc(150, 98, 13, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#111';
+    ctx.beginPath();
+    ctx.arc(110, 104, 6, 0, Math.PI * 2);
+    ctx.arc(147, 100, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Buskiga ögonbryn
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = hair;
+    ctx.beginPath();
+    ctx.moveTo(84, 78); ctx.lineTo(122, 86);
+    ctx.moveTo(136, 84); ctx.lineTo(168, 72);
+    ctx.stroke();
+
+    // Enorm potatisnäsa
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#141414';
+    ctx.fillStyle = '#e07a70';
+    ctx.beginPath();
+    ctx.ellipse(128, 126, 20, 14, 0.1, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // Visslande sned mun med glugg/tänder
+    ctx.fillStyle = '#3d0c11';
+    ctx.beginPath();
+    if (variant % 2 === 0) {
+      ctx.arc(134, 152, 14, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    } else {
+      ctx.roundRect(102, 144, 54, 22, 10);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff8dc';
+      ctx.fillRect(110, 146, 12, 10);
+      ctx.fillRect(132, 146, 12, 10);
+    }
+
+    // Svettdroppe
+    ctx.fillStyle = '#4cc9f0';
+    ctx.beginPath();
+    ctx.arc(178, 66, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
   }
 
@@ -359,11 +555,11 @@
   }
 
   const SURFACE_INFO = {
-    asphalt: { label: 'ASFALT', wobble: 0.9, slip: 0.0 },
-    cobble: { label: 'KULLERSTEN! 🪨', wobble: 2.3, slip: 0.1 },
-    ice: { label: 'HAL PÖL / IS! 💧', wobble: 1.4, slip: 0.65 },
-    gravel: { label: 'LÖSGRUS! ⚠', wobble: 1.85, slip: 0.2 },
-    carpet: { label: 'KARNEVALSMATTA ✨', wobble: 0.2, slip: 0.0 }
+    asphalt: { label: 'ASFALT', wobble: 1.15, slip: 0.0 },
+    cobble: { label: '3D-KULLERSTEN! 🪨', wobble: 2.65, slip: 0.14 },
+    ice: { label: 'HAL PÖL / IS! 💧', wobble: 1.65, slip: 0.72 },
+    gravel: { label: 'LÖSGRUS! ⚠', wobble: 2.1, slip: 0.28 },
+    carpet: { label: 'SAMMETSMATTA ✨', wobble: 0.28, slip: 0.0 }
   };
 
   // ---- Scen, kamera, renderer ----
@@ -377,15 +573,16 @@
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   document.body.appendChild(renderer.domElement);
 
   scene.add(new THREE.HemisphereLight(0xfff6e5, 0x5c4d7d, 1.0));
-  const sun = new THREE.DirectionalLight(0xfff1c1, 1.25);
+  const sun = new THREE.DirectionalLight(0xfff1c1, 1.35);
   sun.position.set(16, 26, 12);
   sun.castShadow = true;
   scene.add(sun);
 
-  // ---- Gator, underlagssegment & husfasader (200 m bana) ----
+  // ---- Gator, 3D-kullerstenar & fotorealistisk-inspirerade hus ----
   const FINISH_Z = -200;
   const LANE_HALF = 4.6;
   const surfTextures = {
@@ -395,6 +592,11 @@
     gravel: makeSurfaceTex('gravel'),
     carpet: makeSurfaceTex('carpet')
   };
+
+  // Riktiga 3D-kullerstenar (gatsten) på kullerstenssträckor!
+  const stoneGeo = new THREE.DodecahedronGeometry(0.42, 1);
+  stoneGeo.scale(1.25, 0.42, 0.95);
+  const stoneMat = new THREE.MeshStandardMaterial({ roughness: 0.86, metalness: 0.06 });
 
   const segments = [];
   const pattern = ['asphalt', 'cobble', 'asphalt', 'ice', 'carpet', 'gravel', 'cobble', 'ice', 'asphalt', 'carpet', 'cobble', 'gravel'];
@@ -408,41 +610,79 @@
     tex.repeat.set(1, 2);
     const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(11, len),
-      new THREE.MeshStandardMaterial({ map: tex, roughness: kind === 'ice' ? 0.18 : 0.85 })
+      new THREE.MeshStandardMaterial({
+        map: tex,
+        bumpMap: tex,
+        bumpScale: kind === 'gravel' ? 0.08 : 0.03,
+        roughness: kind === 'ice' ? 0.12 : kind === 'asphalt' ? 0.72 : 0.9,
+        metalness: kind === 'ice' ? 0.25 : 0.04
+      })
     );
     mesh.rotation.x = -Math.PI / 2;
     mesh.position.set(0, 0, curZ - len / 2);
     mesh.receiveShadow = true;
     scene.add(mesh);
+
+    if (kind === 'cobble') {
+      const cols = 10;
+      const rows = 15;
+      const inst = new THREE.InstancedMesh(stoneGeo, stoneMat, cols * rows);
+      const dummy = new THREE.Object3D();
+      const cTmp = new THREE.Color();
+      let idx = 0;
+      for (let r = 0; r < rows; r++) {
+        const zPos = curZ - 0.65 - r * (len / rows);
+        const off = (r % 2) * 0.5;
+        for (let c = 0; c < cols; c++) {
+          const xPos = -4.95 + c * 1.05 + off;
+          const hJitter = (Math.random() - 0.5) * 0.08;
+          dummy.position.set(xPos, 0.04 + hJitter, zPos);
+          dummy.rotation.set((Math.random() - 0.5) * 0.12, (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.12);
+          dummy.scale.set(0.88 + Math.random() * 0.25, 0.8 + Math.random() * 0.45, 0.88 + Math.random() * 0.25);
+          dummy.updateMatrix();
+          inst.setMatrixAt(idx, dummy.matrix);
+          const shade = 0.42 + Math.random() * 0.28;
+          cTmp.setRGB(shade, shade * 0.96, shade * 0.91);
+          inst.setColorAt(idx, cTmp);
+          idx++;
+        }
+      }
+      inst.receiveShadow = true;
+      inst.castShadow = false;
+      scene.add(inst);
+    }
+
     segments.push({ zMax: curZ, zMin: curZ - len, kind });
     curZ -= len;
     segIdx++;
   }
 
-  // Trottoarer & färgglada karnevalshus
-  const walkMat = new THREE.MeshStandardMaterial({ color: 0xd9d2c5, roughness: 0.9 });
+  // Trottoarer & fotorealistisk-inspirerade karnevalshus
+  const walkMat = new THREE.MeshStandardMaterial({ map: surfTextures.asphalt, color: 0xe6ded2, roughness: 0.9 });
   for (const side of [-1, 1]) {
     const walk = new THREE.Mesh(new THREE.BoxGeometry(6, 0.35, 250), walkMat);
     walk.position.set(side * 8.5, 0.1, -95);
+    walk.receiveShadow = true;
     scene.add(walk);
   }
-  const houseColors = [0xffcad4, 0xffe5b4, 0xcdf0ea, 0xe0bbff, 0xfdfcdc, 0xffadad];
+  const housePalette = [
+    { c: '#e8c4b8', brick: false },
+    { c: '#b85c4b', brick: true },
+    { c: '#efe3c6', brick: false },
+    { c: '#d8b4a0', brick: true },
+    { c: '#c9d6df', brick: false }
+  ];
+  const facadeTexes = housePalette.map(h => makeFacadeTexture(h.c, h.brick));
   for (let z = 0; z > FINISH_Z - 20; z -= 11) {
     for (const side of [-1, 1]) {
-      const h = 6.5 + Math.random() * 5.5;
+      const h = 7.2 + Math.random() * 5.2;
+      const tex = facadeTexes[Math.floor(Math.random() * facadeTexes.length)];
       const house = new THREE.Mesh(
-        new THREE.BoxGeometry(5.5, h, 8.5),
-        new THREE.MeshStandardMaterial({ color: houseColors[Math.floor(Math.random() * houseColors.length)], roughness: 0.85 })
+        new THREE.BoxGeometry(5.5, h, 8.8),
+        new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: 0.04, roughness: 0.85 })
       );
       house.position.set(side * 12.6, h / 2, z);
       scene.add(house);
-      // Enkelt fönster
-      const win = new THREE.Mesh(
-        new THREE.BoxGeometry(0.15, 1.4, 1.4),
-        new THREE.MeshStandardMaterial({ color: 0x3a506b, roughness: 0.2 })
-      );
-      win.position.set(side * 9.8, h * 0.62, z);
-      scene.add(win);
     }
     // Karnevalsvimplar över gatan!
     if (Math.abs(z) % 22 === 0) {
@@ -555,33 +795,36 @@
 
   scene.add(player);
 
-  // ---- Busvisslande slapstick-gubbar ----
+  // ---- Fula, groteskt roliga 2D-utklippsgubbar (mixed media i 3D-värld!) ----
   const guys = [];
-  const bubblePhrases = ['FII-FII!', 'TJENA!', 'HALLÅÅ!', 'OJ OJ!', 'PSST!'];
-  const suitColors = [0x4361ee, 0x7209b7, 0x2a9d8f, 0xe76f51];
+  const bubblePhrases = ['FII-FII!', 'TJENA!', 'HALLÅÅ!', 'OJ OJ!', 'PSST!', 'GROAA!'];
+  const uglyTextures = [0, 1, 2, 3, 4].map(i => makeUglyGuySpriteTexture(i));
 
   function spawnGuys() {
     for (const g of guys) scene.remove(g.mesh);
     guys.length = 0;
-    for (let z = -18; z > FINISH_Z + 12; z -= 11 + Math.random() * 5) {
+    for (let z = -18; z > FINISH_Z + 12; z -= 12 + Math.random() * 5) {
       const g = new THREE.Group();
-      const suit = new THREE.MeshStandardMaterial({ color: suitColors[Math.floor(Math.random() * suitColors.length)], roughness: 0.7 });
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.44, 1.25, 10), suit);
-      body.position.y = 1.1;
-      body.castShadow = true;
-      g.add(body);
-      const gh = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), new THREE.MeshStandardMaterial({ color: 0xffcdb2 }));
-      gh.position.y = 1.98;
-      g.add(gh);
-      // Fånig hatt/mustasch
-      const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.36, 0.28, 10), new THREE.MeshStandardMaterial({ color: 0x22223b }));
-      hat.position.y = 2.3;
-      g.add(hat);
+      const tex = uglyTextures[Math.floor(Math.random() * uglyTextures.length)];
+      const cutout = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+      cutout.position.y = 1.65;
+      cutout.scale.set(2.2, 3.3, 1);
+      g.add(cutout);
+
+      // Enkel rund markskugga under 2D-utklippet
+      const shadow = new THREE.Mesh(
+        new THREE.CircleGeometry(0.68, 16),
+        new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.26 })
+      );
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = 0.03;
+      g.add(shadow);
+
       // Pratbubbla
       const bTex = makeBubbleTexture(bubblePhrases[Math.floor(Math.random() * bubblePhrases.length)]);
       const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ map: bTex, transparent: true }));
-      bubble.position.set(0, 3.05, 0);
-      bubble.scale.set(2.0, 1.0, 1);
+      bubble.position.set(0, 3.6, 0);
+      bubble.scale.set(2.1, 1.05, 1);
       bubble.visible = false;
       g.add(bubble);
 
@@ -590,6 +833,7 @@
       scene.add(g);
       guys.push({
         mesh: g,
+        cutout,
         bubble,
         baseX: x,
         dir: Math.random() < 0.5 ? 1 : -1,
@@ -717,22 +961,27 @@
       const surf = SURFACE_INFO[state.surface];
 
       const steer = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
-      const boost = (keys['KeyW'] || keys['ArrowUp']) ? 1.4 : 1.0;
-      const forwardSpeed = 8.4 * boost;
+      const boost = (keys['KeyW'] || keys['ArrowUp']) ? 1.48 : 1.0;
+      const forwardSpeed = 4.2 * boost;
 
-      // Rörelse i sidled (halkigare på is/pöl!)
-      const targetVx = steer * 6.8;
+      // Rörelse i sidled (lugnare fart, halkigare på is/pöl!)
+      const targetVx = steer * 4.8;
       const grip = 1 - surf.slip;
-      state.vx = THREE.MathUtils.lerp(state.vx, targetVx, dt * (2.5 + grip * 7));
+      state.vx = THREE.MathUtils.lerp(state.vx, targetVx, dt * (2.2 + grip * 6.5));
       state.x = THREE.MathUtils.clamp(state.x + state.vx * dt, -LANE_HALF, LANE_HALF);
       state.z -= forwardSpeed * dt;
       state.score += dt * (state.surface === 'carpet' ? 18 : 8);
 
-      // Klack-balans
-      const wobbleForce = Math.sin(t * 4.5 + state.z * 0.25) * surf.wobble;
-      state.balanceVel += (wobbleForce - steer * 3.1) * dt;
-      state.balanceVel *= Math.pow(0.25, dt);
+      // Starkare fokus på klack-balans + extra stöt på 3D-kullersten
+      const wobbleForce = Math.sin(t * 3.8 + state.z * 0.32) * surf.wobble +
+        (state.surface === 'cobble' ? Math.sin(t * 11) * 1.15 : 0);
+      state.balanceVel += (wobbleForce - steer * 3.6) * dt;
+      state.balanceVel *= Math.pow(0.28, dt);
       state.balance += state.balanceVel * dt;
+
+      // Visuell varning när balansen närmar sig kanten
+      document.getElementById('balanceWrap').style.borderColor =
+        Math.abs(state.balance) > 0.65 ? '#ff4d6d' : 'rgba(255, 255, 255, 0.3)';
 
       if (Math.abs(state.balance) >= 1.0) {
         if (state.invuln <= 0) {
