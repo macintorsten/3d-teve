@@ -384,12 +384,14 @@
     padding: 7px 11px;
     cursor: pointer;
     outline: none;
+    max-width: 100%;
+    min-width: 0;
   }
   .region-select.hidden { display: none; }
 
   .vol-wrap {
-    flex: 1;
-    min-width: 110px;
+    flex: 1 1 130px;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -401,6 +403,8 @@
     -webkit-appearance: none;
     appearance: none;
     flex: 1;
+    min-width: 0;
+    width: 100%;
     height: 6px;
     border-radius: 999px;
     background: rgba(0, 0, 0, 0.55);
@@ -426,6 +430,9 @@
     cursor: pointer;
   }
 
+  @media (max-width: 480px) {
+    body[data-era="p4"] .vol-wrap { flex: 1 1 100%; }
+  }
   @media (max-width: 390px) {
     .buttons { gap: 7px; }
     .ch-btn { padding: 13px 4px; font-size: 20px; }

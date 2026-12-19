@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sr-amp-shell-v4';
+const CACHE_NAME = 'sr-amp-shell-v5';
 const APP_SHELL = [
   './',
   './index.html',
